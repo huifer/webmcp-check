@@ -83,3 +83,15 @@ This repository is the open-source toolkit. The website at [webmcp.so](https://w
 ## License
 
 [MIT](LICENSE) © 2026 WebMCP.so contributors
+
+## Publishing this repository to GitHub
+
+This repository is prepared to be pushed to a public GitHub repository as-is:
+
+```sh
+git remote add origin git@github.com:<your-org>/webmcp-cli.git
+git push -u origin main
+```
+
+It contains no WebMCP.so website source, no private assets, and no credentials.
+The website (webmcp.so) is a separate, proprietary repository.

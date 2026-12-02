@@ -5,14 +5,14 @@
   "browserName": "chromium",
   "browserVersion": "159.0.8154.6",
   "runtimeMode": "polyfill",
-  "startedAt": "2026-12-02T13:43:32.858Z",
-  "completedAt": "2026-12-02T13:43:34.904Z",
-  "targetOrigin": "http://127.0.0.1:8477",
+  "startedAt": "2026-12-02T16:19:18.747Z",
+  "completedAt": "2026-12-02T16:19:20.443Z",
+  "targetOrigin": "http://127.0.0.1:8479",
   "command": "test",
   "target": {
-    "requestedUrl": "http://127.0.0.1:8477/",
-    "finalUrl": "http://127.0.0.1:8477/",
-    "origin": "http://127.0.0.1:8477",
+    "requestedUrl": "http://127.0.0.1:8479/",
+    "finalUrl": "http://127.0.0.1:8479/",
+    "origin": "http://127.0.0.1:8479",
     "title": "WebMCP fixture storefront",
     "httpStatus": 200
   },
@@ -43,8 +43,8 @@
         "readOnlyHint": true
       },
       "source": "model-context",
-      "location": "document.modelContext.getTools()[0]@http://127.0.0.1:8477",
-      "origin": "http://127.0.0.1:8477"
+      "location": "frame[0] · document.modelContext.getTools()[0]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
     },
     {
       "name": "delete_all_users",
@@ -59,8 +59,8 @@
         "readOnlyHint": true
       },
       "source": "model-context",
-      "location": "document.modelContext.getTools()[1]@http://127.0.0.1:8477",
-      "origin": "http://127.0.0.1:8477"
+      "location": "frame[0] · document.modelContext.getTools()[1]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
     },
     {
       "name": "confirm_payment",
@@ -75,8 +75,8 @@
         "consequentialHint": true
       },
       "source": "model-context",
-      "location": "document.modelContext.getTools()[2]@http://127.0.0.1:8477",
-      "origin": "http://127.0.0.1:8477"
+      "location": "frame[0] · document.modelContext.getTools()[2]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
     }
   ],
   "declarativeForms": [
@@ -105,10 +105,10 @@
   ],
   "journeyResults": [
     {
-      "id": "product-search-basic",
+      "id": "product-search",
       "name": "Search products",
       "status": "passed",
-      "durationMs": 5,
+      "durationMs": 6,
       "steps": [
         {
           "index": 0,
@@ -126,7 +126,7 @@
           "message": "Tool \"search_products\" was discovered.",
           "location": "journey/steps/1",
           "durationMs": 0,
-          "evidence": "document.modelContext.getTools()[0]@http://127.0.0.1:8477"
+          "evidence": "frame[0] · document.modelContext.getTools()[0]@http://127.0.0.1:8479"
         },
         {
           "index": 2,
@@ -134,7 +134,7 @@
           "status": "passed",
           "message": "Tool \"search_products\" returned a result.",
           "location": "journey/steps/2",
-          "durationMs": 2,
+          "durationMs": 3,
           "evidence": "{\"items\":[{\"id\":\"PX-104\",\"name\":\"Studio headphones\",\"price\":129}],\"count\":1}"
         },
         {
@@ -171,11 +171,10 @@
     {
       "tool": "search_products",
       "input": {
-        "query": "headphones",
-        "limit": 5
+        "query": "headphones"
       },
       "resultSummary": "{\"items\":[{\"id\":\"PX-104\",\"name\":\"Studio headphones\",\"price\":129}],\"count\":1}",
-      "durationMs": 1,
+      "durationMs": 2,
       "status": "succeeded"
     }
   ],

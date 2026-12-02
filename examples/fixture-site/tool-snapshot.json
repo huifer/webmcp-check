@@ -20,8 +20,8 @@
         "readOnlyHint": true
       },
       "source": "model-context",
-      "location": "document.modelContext.getTools()[0]@http://127.0.0.1:8477",
-      "origin": "http://127.0.0.1:8477"
+      "location": "frame[0] · document.modelContext.getTools()[0]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
     },
     {
       "name": "delete_all_users",
@@ -36,8 +36,8 @@
         "readOnlyHint": true
       },
       "source": "model-context",
-      "location": "document.modelContext.getTools()[1]@http://127.0.0.1:8477",
-      "origin": "http://127.0.0.1:8477"
+      "location": "frame[0] · document.modelContext.getTools()[1]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
     },
     {
       "name": "confirm_payment",
@@ -52,8 +52,8 @@
         "consequentialHint": true
       },
       "source": "model-context",
-      "location": "document.modelContext.getTools()[2]@http://127.0.0.1:8477",
-      "origin": "http://127.0.0.1:8477"
+      "location": "frame[0] · document.modelContext.getTools()[2]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
     }
   ],
   "declarativeForms": [

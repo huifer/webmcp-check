@@ -1,6 +1,7 @@
 node_modules/
 dist/
-.webmcp-so/runs/
+.webmcp-so/
+.webmcp-check/
 coverage/
 *.log
 .DS_Store

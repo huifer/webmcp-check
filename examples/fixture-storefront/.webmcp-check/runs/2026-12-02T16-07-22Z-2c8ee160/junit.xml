@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="1" failures="0" errors="0" name="webmcp-check">
-  <testsuite name="webmcp-check.scan" tests="1" failures="0" errors="0">
-    <testcase classname="webmcp-check" name="scan"/>
-  </testsuite>
-</testsuites>

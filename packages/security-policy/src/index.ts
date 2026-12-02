@@ -1,5 +1,5 @@
-import { FindingCode, finding } from '@webmcp-so/core';
-import type { Finding } from '@webmcp-so/core';
+import { FindingCode, finding } from '@webmcp-check/core';
+import type { Finding } from '@webmcp-check/core';
 
 export * from './execution.js';
 export * from './redaction.js';

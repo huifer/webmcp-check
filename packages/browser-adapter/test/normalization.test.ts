@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateToolContract } from '../../runner/src/index.js';
 import { decideExecution, readAnnotations } from '../../security-policy/src/index.js';
-import type { ToolDescriptor } from '@webmcp-so/core';
+import type { ToolDescriptor } from '@webmcp-check/core';
 
 function descriptor(overrides: Partial<ToolDescriptor> = {}): ToolDescriptor {
   return {

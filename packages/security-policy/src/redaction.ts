@@ -1,5 +1,5 @@
-import { FindingCode, finding } from '@webmcp-so/core';
-import type { Finding, ToolDescriptor } from '@webmcp-so/core';
+import { FindingCode, finding } from '@webmcp-check/core';
+import type { Finding, ToolDescriptor } from '@webmcp-check/core';
 
 /**
  * RFC 8.3 FR-EXEC-009 / 14.6 redaction.

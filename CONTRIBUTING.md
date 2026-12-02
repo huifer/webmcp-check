@@ -29,8 +29,8 @@ pnpm check                              # architecture + typecheck + tests + bui
 ## Working on the CLI
 
 ```sh
-pnpm --filter @webmcp-so/cli dev -- doctor
-pnpm --filter @webmcp-so/cli dev -- scan http://127.0.0.1:8477   # after serving the fixture
+pnpm --filter webmcp-check dev -- doctor
+pnpm --filter webmcp-check dev -- scan http://127.0.0.1:8477   # after serving the fixture
 ```
 
 Serve the bundled fixture page for local end-to-end checks:

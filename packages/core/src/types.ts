@@ -2,7 +2,7 @@
  * Shared contract types for WebMCP.so.
  *
  * These types are the stable internal model. Browser-specific values are normalized
- * by `@webmcp-so/browser-adapter` before they reach this layer, so no module in
+ * by `@webmcp-check/browser-adapter` before they reach this layer, so no module in
  * `core` may depend on browser globals.
  */
 

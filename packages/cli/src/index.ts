@@ -18,17 +18,17 @@ import {
   finding,
   type Journey,
   type RunReport,
-} from '@webmcp-so/core';
+} from '@webmcp-check/core';
 import {
   parseConfigYaml,
   parseJourneyYaml,
   starterConfigYaml,
   starterJourneyYaml,
   type ProjectConfig,
-} from '@webmcp-so/config';
-import { checkNavigationUrl } from '@webmcp-so/security-policy';
-import { scan, runJourneys } from '@webmcp-so/runner';
-import { baselineDiffFindings, diffReports, renderReport, type ReportFormat } from '@webmcp-so/reporters';
+} from '@webmcp-check/config';
+import { checkNavigationUrl } from '@webmcp-check/security-policy';
+import { scan, runJourneys } from '@webmcp-check/runner';
+import { baselineDiffFindings, diffReports, renderReport, type ReportFormat } from '@webmcp-check/reporters';
 
 const MAX_INPUT_BYTES = 512 * 1024;
 const RUN_DIR_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-[0-9a-f]{8}$/;
@@ -95,7 +95,7 @@ async function loadOptionalConfig(configPath: string): Promise<{ base: string; c
   try {
     await fs.access(path.resolve(configPath));
   } catch {
-    if (configPath === 'webmcp-so.config.yaml') return { base: process.cwd(), config: defaultConfig };
+    if (configPath === 'webmcp-check.yaml') return { base: process.cwd(), config: defaultConfig };
   }
   return loadConfig(configPath);
 }
@@ -127,7 +127,7 @@ async function writeRun(
   report: RunReport,
   formats: ReportFormat[],
 ): Promise<string> {
-  // RFC 10.4: .webmcp-so/runs/<timestamp>-<runId>/
+  // RFC 10.4: .webmcp-check/runs/<timestamp>-<runId>/
   const runId = randomUUID().slice(0, 8);
   const stamp = new Date().toISOString().replaceAll(':', '-').replace(/\.\d+Z$/, 'Z');
   const runDir = path.resolve(base, outputDir, 'runs', `${stamp}-${runId}`);
@@ -155,10 +155,28 @@ async function emit(
   options: CommandOptions,
   base: string,
   outputDir: string,
+  requiredMode?: string,
 ): Promise<void> {
   const formats: ReportFormat[] = options.format
     ? [options.format]
     : ['json', 'html', 'junit'];
+
+  // RFC 8.5: an explicit -o writes the selected format to that path instead of
+  // a run directory. Path safety matches writeRun (project-relative, no escape).
+  if (options.output && options.output !== '-') {
+    const destination = path.resolve(base, options.output);
+    const project = await fs.realpath(base);
+    if (destination !== project && !destination.startsWith(`${project}${path.sep}`)) {
+      exitWith(ExitCode.INVALID_CONFIG, 'Report output path escapes the project directory.');
+    }
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    await fs.writeFile(destination, renderReport(report, formats[0]!), { mode: 0o600 });
+    process.stdout.write(`report: ${path.relative(process.cwd(), destination)}\n`);
+    if (report.status === 'failed') exitWith(ExitCode.ASSERTION_FAILED);
+    if (report.summary.journeysBlocked > 0) exitWith(ExitCode.BLOCKED_BY_POLICY);
+    process.exit(ExitCode.OK);
+  }
+
   const runDir = await writeRun(base, outputDir, report, formats);
   const htmlPath = path.join(runDir, 'report.html');
   const summary = [
@@ -172,6 +190,11 @@ async function emit(
   ].join('\n');
   process.stdout.write(`${summary}\n`);
 
+  // RFC 10.3 exit code 4: the run required the native WebMCP implementation,
+  // but the page was observed in a different runtime mode.
+  if (requiredMode === 'native-required' && report.runtimeMode !== 'native') {
+    exitWith(ExitCode.MODE_UNAVAILABLE, `runtime.mode is native-required, but the page was observed in "${report.runtimeMode}" mode.`);
+  }
   if (report.status === 'failed') exitWith(ExitCode.ASSERTION_FAILED);
   if (report.summary.journeysBlocked > 0) exitWith(ExitCode.BLOCKED_BY_POLICY);
   process.exit(ExitCode.OK);
@@ -247,9 +270,9 @@ async function doctorCommand(options: CommandOptions): Promise<void> {
 }
 
 async function initCommand(): Promise<void> {
-  const configPath = path.resolve('webmcp-so.config.yaml');
+  const configPath = path.resolve('webmcp-check.yaml');
   const journeyPath = path.resolve('journeys/smoke.yaml');
-  for (const [filePath, label] of [[configPath, 'webmcp-so.config.yaml'], [journeyPath, 'journeys/smoke.yaml']] as const) {
+  for (const [filePath, label] of [[configPath, 'webmcp-check.yaml'], [journeyPath, 'journeys/smoke.yaml']] as const) {
     try {
       await fs.access(filePath);
       exitWith(ExitCode.INVALID_CONFIG, `${label} already exists; refusing to overwrite it.`);
@@ -264,24 +287,24 @@ async function initCommand(): Promise<void> {
   const gitignorePath = path.resolve('.gitignore');
   try {
     const current = await fs.readFile(gitignorePath, 'utf8');
-    if (!current.includes('.webmcp-so/runs/')) {
-      await fs.appendFile(gitignorePath, '\n.webmcp-so/runs/\n');
+    if (!current.includes('.webmcp-check/runs/')) {
+      await fs.appendFile(gitignorePath, '\n.webmcp-check/runs/\n');
     }
   } catch {
-    await fs.writeFile(gitignorePath, '.webmcp-so/runs/\n', { mode: 0o600 });
+    await fs.writeFile(gitignorePath, '.webmcp-check/runs/\n', { mode: 0o600 });
   }
-  process.stdout.write('Created webmcp-so.config.yaml, journeys/smoke.yaml, and .gitignore entry for .webmcp-so/runs/.\n');
+  process.stdout.write('Created webmcp-check.yaml, journeys/smoke.yaml, and .gitignore entry for .webmcp-check/runs/.\n');
   process.exit(ExitCode.OK);
 }
 
 async function validateCommand(options: CommandOptions): Promise<void> {
-  await loadConfig(options.config ?? 'webmcp-so.config.yaml');
+  await loadConfig(options.config ?? 'webmcp-check.yaml');
   process.stdout.write('Configuration and journeys are valid.\n');
   process.exit(ExitCode.OK);
 }
 
 async function scanCommand(url: string | undefined, options: CommandOptions): Promise<void> {
-  const { config, base } = await loadOptionalConfig(options.config ?? 'webmcp-so.config.yaml');
+  const { config, base } = await loadOptionalConfig(options.config ?? 'webmcp-check.yaml');
   const target = resolveTargetUrl(config, url);
   const policyCheck = checkNavigationUrl(target, { allowedOrigins: config.policy.allowedOrigins });
   if (!policyCheck.allowed) {
@@ -291,11 +314,11 @@ async function scanCommand(url: string | undefined, options: CommandOptions): Pr
     // RFC 8.3 FR-EXEC-002: scan is always discover-only regardless of policy.execution.
   }
   const { report } = await scan(target, runnerOptions(config, options.timeout));
-  await emit({ ...report, command: 'scan' }, options, base, '.webmcp-so');
+  await emit({ ...report, command: 'scan' }, options, base, '.webmcp-check', config.runtime.mode);
 }
 
 async function testCommand(url: string | undefined, options: CommandOptions): Promise<void> {
-  const { config, base } = await loadConfig(options.config ?? 'webmcp-so.config.yaml');
+  const { config, base } = await loadConfig(options.config ?? 'webmcp-check.yaml');
 
   let journeys: Journey[] = config.journeys;
   if (options.journey) {
@@ -305,7 +328,7 @@ async function testCommand(url: string | undefined, options: CommandOptions): Pr
     }
   }
   if (journeys.length === 0) {
-    exitWith(ExitCode.INVALID_CONFIG, 'The configuration contains no journeys. Add one or run `webmcp-so init`.');
+    exitWith(ExitCode.INVALID_CONFIG, 'The configuration contains no journeys. Add one or run `webmcp-check init`.');
   }
 
   const target = resolveTargetUrl(config, url, journeys[0]?.startUrl);
@@ -315,7 +338,7 @@ async function testCommand(url: string | undefined, options: CommandOptions): Pr
   }
 
   const { report } = await runJourneys(journeys, { ...runnerOptions(config, options.timeout), url: target });
-  await emit(report, options, base, '.webmcp-so');
+  await emit(report, options, base, '.webmcp-check', config.runtime.mode);
 }
 
 async function compareCommand(baselinePath: string | undefined, options: CommandOptions): Promise<void> {
@@ -359,7 +382,7 @@ async function compareCommand(baselinePath: string | undefined, options: Command
 
 function addSharedOptions(command: Command): Command {
   return command
-    .option('-c, --config <file>', 'Path to webmcp-so.config.yaml', 'webmcp-so.config.yaml')
+    .option('-c, --config <file>', 'Path to webmcp-check.yaml', 'webmcp-check.yaml')
     .addOption(new Option('-f, --format <format>', 'Report format. Defaults to json,html,junit.').choices(['json', 'html', 'junit']))
     .option('-o, --output <file>', 'Write the report to this file instead of a run directory');
 }
@@ -367,7 +390,7 @@ function addSharedOptions(command: Command): Command {
 export function createProgram(): Command {
 const program = new Command();
 program
-  .name('webmcp-so')
+  .name('webmcp-check')
   .description('Local-first WebMCP discovery, contract validation, and read-only journey testing.')
   .version('0.1.0');
 
@@ -379,18 +402,22 @@ program
 
 program
   .command('init')
-  .description('Create webmcp-so.config.yaml and an example journey in the current directory.')
+  .description('Create webmcp-check.yaml and an example journey in the current directory.')
   .action(() => initCommand().catch((error: unknown) => exitWith(ExitCode.INTERNAL_ERROR, error instanceof Error ? error.message : String(error))));
 
 program
   .command('validate')
   .description('Validate the local configuration and journey definitions without launching a browser.')
+  .option('-c, --config <file>', 'Path to webmcp-check.yaml', 'webmcp-check.yaml')
   .action((options: CommandOptions) => validateCommand(options).catch((error: unknown) => exitWith(ExitCode.INTERNAL_ERROR, error instanceof Error ? error.message : String(error))));
 
 program
   .command('scan')
   .description('Discover tools and validate contracts on one explicit URL. Never invokes tools.')
   .argument('[url]', 'Target URL. Defaults to project.baseUrl.')
+  .option('-c, --config <file>', 'Path to webmcp-check.yaml. Optional for scans.')
+  .addOption(new Option('-f, --format <format>', 'Report format. Defaults to json,html,junit.').choices(['json', 'html', 'junit']))
+  .option('-o, --output <file>', 'Write the report to this file instead of a run directory')
   .option('--timeout <ms>', 'Browser timeout in milliseconds')
   .action((url: string | undefined, options: CommandOptions) => scanCommand(url, options).catch((error: unknown) => exitWith(ExitCode.INTERNAL_ERROR, error instanceof Error ? error.message : String(error))));
 
@@ -398,7 +425,10 @@ program
   .command('test')
   .description('Run configured read-only Journeys against one explicit URL.')
   .argument('[url]', 'Target URL. Defaults to project.baseUrl.')
+  .option('-c, --config <file>', 'Path to webmcp-check.yaml', 'webmcp-check.yaml')
   .option('--journey <id>', 'Run only the journey with this id')
+  .addOption(new Option('-f, --format <format>', 'Report format. Defaults to json,html,junit.').choices(['json', 'html', 'junit']))
+  .option('-o, --output <file>', 'Write the report to this file instead of a run directory')
   .option('--timeout <ms>', 'Browser timeout in milliseconds')
   .action((url: string | undefined, options: CommandOptions) => testCommand(url, options).catch((error: unknown) => exitWith(ExitCode.INTERNAL_ERROR, error instanceof Error ? error.message : String(error))));
 

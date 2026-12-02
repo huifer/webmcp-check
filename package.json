@@ -1,12 +1,14 @@
 {
-  "name": "webmcp-cli",
+  "name": "webmcp-check",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@12.18.0",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "build": "pnpm --filter @webmcp-so/cli build",
-    "dev": "pnpm --filter @webmcp-so/cli dev",
+    "build": "pnpm --filter webmcp-check build",
+    "dev": "pnpm --filter webmcp-check dev",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "check": "pnpm typecheck && pnpm test && pnpm build"

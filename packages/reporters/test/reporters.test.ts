@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderHtmlReport, renderJsonReport, renderJunitReport } from '../src/index.js'
-import type { Finding, RunReport } from '@webmcp-so/core'
+import type { Finding, RunReport } from '@webmcp-check/core'
 
 const finding0: Finding = {
   code: 'WMCP-SCHEMA-001',

@@ -15,12 +15,12 @@ import {
   type StepResult,
   type ToolCallRecord,
   type ToolDescriptor,
-} from '@webmcp-so/core';
-import { ADAPTER_VERSION, REPORT_SCHEMA_VERSION, RUNNER_VERSION } from '@webmcp-so/core';
-import { decideExecution, redactValue } from '@webmcp-so/security-policy';
-import type { RedactionOptions } from '@webmcp-so/security-policy';
-import { discover, executeTool } from '@webmcp-so/browser-adapter';
-import type { AdapterOptions } from '@webmcp-so/browser-adapter';
+} from '@webmcp-check/core';
+import { ADAPTER_VERSION, REPORT_SCHEMA_VERSION, RUNNER_VERSION } from '@webmcp-check/core';
+import { decideExecution, redactValue } from '@webmcp-check/security-policy';
+import type { RedactionOptions } from '@webmcp-check/security-policy';
+import { discover, executeTool } from '@webmcp-check/browser-adapter';
+import type { AdapterOptions } from '@webmcp-check/browser-adapter';
 
 export interface RunnerOptions extends AdapterOptions {
   /** RFC 8.3 FR-EXEC-007: production origins never allow an execution override. */

@@ -1,5 +1,5 @@
-import { FindingCode, finding } from '@webmcp-so/core';
-import type { Finding, ToolAnnotations, ToolDescriptor } from '@webmcp-so/core';
+import { FindingCode, finding } from '@webmcp-check/core';
+import type { Finding, ToolAnnotations, ToolDescriptor } from '@webmcp-check/core';
 
 /**
  * RFC 8.3 / 14.2 safe execution policy.
@@ -23,9 +23,22 @@ const WRITE_LIKE = [
   'grant', 'revoke', 'confirm', 'approve', 'reorder', 'add_to_cart', 'place_order',
 ];
 
+const WRITE_LIKE_WORDS = WRITE_LIKE.map((entry) => entry.split('_'));
+
 export function isWriteLikeName(name: string): boolean {
-  const normalized = name.toLowerCase();
-  return WRITE_LIKE.some((verb) => normalized.includes(verb));
+  // Whole-token match: split camelCase and separator-delimited names into words.
+  // A bare substring match would falsely flag e.g. `huge_output` via `put`.
+  // Multi-word entries match as a consecutive subsequence of tokens.
+  const tokens = name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  return WRITE_LIKE_WORDS.some((entryWords) =>
+    tokens.some((_, start) =>
+      entryWords.every((word, offset) => tokens[start + offset] === word),
+    ),
+  );
 }
 
 /** RFC 8.2 FR-VAL-005: known annotation keys, unknown keys preserved. */

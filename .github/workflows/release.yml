@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes @webmcp-so/* to npm when a version tag is pushed.
+# Publishes webmcp-check to npm when a version tag is pushed.
 # Requires: NPM_TOKEN secret, and confirmed ownership of the npm scope
 # (see README "Publishing" and the website license page — the scope is
 # provisional until ownership is verified).
@@ -43,7 +43,7 @@ jobs:
         run: pnpm check
 
       - name: Publish
-        run: pnpm --filter @webmcp-so/cli publish --access public --provenance --no-git-checks
+        run: pnpm --filter webmcp-check publish --access public --provenance --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 

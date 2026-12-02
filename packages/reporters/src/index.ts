@@ -1,4 +1,4 @@
-import { FindingCode, finding, resolvePointer, type RunReport, type ToolDescriptor } from '@webmcp-so/core';
+import { FindingCode, finding, resolvePointer, type RunReport, type ToolDescriptor } from '@webmcp-check/core';
 
 export type ReportFormat = 'json' | 'html' | 'junit';
 
@@ -166,13 +166,13 @@ export function renderJunitReport(report: RunReport): string {
   const failures = cases.filter((item) => item.failed).length;
   const testcases = cases.map((item) =>
     item.failed
-      ? `    <testcase classname="webmcp-so" name="${xmlEscape(item.name)}"><failure message="${xmlEscape(item.message ?? 'failed')}">${xmlEscape(item.evidence ?? '')}</failure></testcase>`
-      : `    <testcase classname="webmcp-so" name="${xmlEscape(item.name)}"/>`,
+      ? `    <testcase classname="webmcp-check" name="${xmlEscape(item.name)}"><failure message="${xmlEscape(item.message ?? 'failed')}">${xmlEscape(item.evidence ?? '')}</failure></testcase>`
+      : `    <testcase classname="webmcp-check" name="${xmlEscape(item.name)}"/>`,
   ).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="${cases.length}" failures="${failures}" errors="0" name="webmcp-so">
-  <testsuite name="webmcp-so.${xmlEscape(report.command)}" tests="${cases.length}" failures="${failures}" errors="0">
+<testsuites tests="${cases.length}" failures="${failures}" errors="0" name="webmcp-check">
+  <testsuite name="webmcp-check.${xmlEscape(report.command)}" tests="${cases.length}" failures="${failures}" errors="0">
 ${testcases}
   </testsuite>
 </testsuites>

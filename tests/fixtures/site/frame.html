@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture frame A</title></head>
+<body>
+  <h2>Frame A</h2>
+  <p>Frame A content for search assertions</p>
+  <script>
+    window.__webmcpPolyfill__ = { version: 'fixture-frame-1.0.0' };
+    document.__webmcpPolyfill__ = window.__webmcpPolyfill__;
+    const tools = [
+      {
+        name: 'search_products',
+        title: 'Search products (frame A)',
+        description: 'Search the frame A catalog. Read-only.',
+        inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Search text' } }, required: ['query'] },
+        annotations: { readOnlyHint: true },
+      },
+    ];
+    document.modelContext = {
+      getTools: async () => tools,
+      executeTool: async (tool, input) => JSON.stringify({ frame: 'A', query: input?.query ?? '', items: [{ id: 'A-1', name: 'Studio headphones' }] }),
+      registerTool: () => Promise.resolve(),
+      waitForToolsUntil: () => undefined,
+    };
+  </script>
+</body>
+</html>

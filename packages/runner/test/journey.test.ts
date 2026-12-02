@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateAssertion, resolvePointer } from '@webmcp-so/core';
+import { evaluateAssertion, resolvePointer } from '@webmcp-check/core';
 import { validateToolSchemas } from '../src/index.js';
-import type { ToolDescriptor } from '@webmcp-so/core';
+import type { ToolDescriptor } from '@webmcp-check/core';
 
 describe('RFC 9.3 assertion operators', () => {
   it('resolves RFC 6901 JSON Pointer paths', () => {

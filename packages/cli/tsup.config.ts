@@ -14,5 +14,5 @@ export default defineConfig({
   splitting: false,
   dts: false,
   external: ['playwright', 'playwright-core'],
-  noExternal: [/^@webmcp-so\//],
+  noExternal: [/^@webmcp-check\//],
 })

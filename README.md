@@ -46,12 +46,12 @@ Full command reference, configuration schema, Journey format, and exit codes: [d
 | Path | Purpose |
 |---|---|
 | `packages/core` | Shared contracts: report schema, findings, JSON Pointer, assertions |
-| `packages/config` | `webmcp-so.config.yaml` parsing and validation (strict) |
+| `packages/config` | `webmcp-check.yaml` parsing and validation (strict) |
 | `packages/security-policy` | Origin policy, execution decisions, redaction |
 | `packages/browser-adapter` | Versioned adapter over `document.modelContext` + Playwright |
 | `packages/runner` | Discovery, contract validation, Journey execution |
 | `packages/reporters` | JSON, standalone HTML, and JUnit XML report rendering |
-| `packages/cli` | The `webmcp-so` command-line interface |
+| `packages/cli` | The `webmcp-check` command-line interface |
 | `tests/fixtures/site` | Deterministic fixture page for end-to-end checks |
 | `examples/fixture-site` | A real generated report, committed as example data |
 
@@ -70,9 +70,9 @@ The fixture page ships a documented polyfill exposing three tools — one genuin
 
 ## Publishing (maintainers)
 
-The npm scope `@webmcp-so` is provisional. Before publishing:
+The npm package name is `webmcp-check` (available at time of writing). Before publishing:
 
-1. Confirm scope ownership and trademark position (see `docs/decisions/ADR-002-local-first-runner.md` and the website's license page).
+1. Re-check the name is still available on npm and does not conflict with the WebMCP protocol (W3C CG draft + Chrome implementation) or its ecosystem.
 2. Configure the protected release workflow (`.github/workflows/release.yml`) with `NPM_TOKEN`.
 3. Tags drive releases: `git tag v0.1.0 && git push origin v0.1.0`.
 

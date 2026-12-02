@@ -1,6 +1,6 @@
 # Configuration reference
 
-`webmcp-so.config.yaml` describes the project, the runtime requirements, the
+`webmcp-check.yaml` describes the project, the runtime requirements, the
 execution policy, and the Journeys to run. It is meant to be committed next to
 the code it protects.
 

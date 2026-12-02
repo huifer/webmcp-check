@@ -172,10 +172,10 @@ importers:
 
   packages/browser-adapter:
     dependencies:
-      '@webmcp-so/core':
+      '@webmcp-check/core':
         specifier: workspace:*
         version: link:../core
-      '@webmcp-so/security-policy':
+      '@webmcp-check/security-policy':
         specifier: workspace:*
         version: link:../security-policy
       playwright:
@@ -191,22 +191,22 @@ importers:
 
   packages/cli:
     dependencies:
-      '@webmcp-so/browser-adapter':
+      '@webmcp-check/browser-adapter':
         specifier: workspace:*
         version: link:../browser-adapter
-      '@webmcp-so/config':
+      '@webmcp-check/config':
         specifier: workspace:*
         version: link:../config
-      '@webmcp-so/core':
+      '@webmcp-check/core':
         specifier: workspace:*
         version: link:../core
-      '@webmcp-so/reporters':
+      '@webmcp-check/reporters':
         specifier: workspace:*
         version: link:../reporters
-      '@webmcp-so/runner':
+      '@webmcp-check/runner':
         specifier: workspace:*
         version: link:../runner
-      '@webmcp-so/security-policy':
+      '@webmcp-check/security-policy':
         specifier: workspace:*
         version: link:../security-policy
       commander:
@@ -237,7 +237,7 @@ importers:
 
   packages/config:
     dependencies:
-      '@webmcp-so/core':
+      '@webmcp-check/core':
         specifier: workspace:*
         version: link:../core
       yaml:
@@ -269,7 +269,7 @@ importers:
 
   packages/reporters:
     dependencies:
-      '@webmcp-so/core':
+      '@webmcp-check/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -282,16 +282,16 @@ importers:
 
   packages/runner:
     dependencies:
-      '@webmcp-so/browser-adapter':
+      '@webmcp-check/browser-adapter':
         specifier: workspace:*
         version: link:../browser-adapter
-      '@webmcp-so/config':
+      '@webmcp-check/config':
         specifier: workspace:*
         version: link:../config
-      '@webmcp-so/core':
+      '@webmcp-check/core':
         specifier: workspace:*
         version: link:../core
-      '@webmcp-so/security-policy':
+      '@webmcp-check/security-policy':
         specifier: workspace:*
         version: link:../security-policy
       playwright:
@@ -310,7 +310,7 @@ importers:
 
   packages/security-policy:
     dependencies:
-      '@webmcp-so/core':
+      '@webmcp-check/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

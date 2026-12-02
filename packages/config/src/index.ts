@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { FindingCode, finding } from '@webmcp-so/core';
-import type { Finding, Journey, JourneyStep } from '@webmcp-so/core';
+import { FindingCode, finding } from '@webmcp-check/core';
+import type { Finding, Journey, JourneyStep } from '@webmcp-check/core';
 import { parse as parseYaml } from 'yaml';
 
 const MAX_CONFIG_BYTES = 256 * 1024;

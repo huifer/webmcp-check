@@ -12,7 +12,7 @@ python3 -m http.server 8477 --bind 127.0.0.1 --directory tests/fixtures/site
 
 # 2. Run the read-only Journey
 cd examples/fixture-site
-webmcp-so test
+webmcp-check test
 ```
 
 The fixture page (`tests/fixtures/site/index.html`) exposes a documented polyfill

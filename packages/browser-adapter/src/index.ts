@@ -1,7 +1,7 @@
 import { chromium, type Browser, type BrowserContext, type Frame, type Page } from 'playwright';
-import { FindingCode, finding } from '@webmcp-so/core';
-import type { BrowserInfo, DeclarativeForm, DiscoveryResult, Finding, RuntimeMode, ToolDescriptor } from '@webmcp-so/core';
-import { checkNavigationUrl, checkRedirectTarget, readAnnotations, type OriginPolicy } from '@webmcp-so/security-policy';
+import { FindingCode, finding } from '@webmcp-check/core';
+import type { BrowserInfo, DeclarativeForm, DiscoveryResult, Finding, RuntimeMode, ToolDescriptor } from '@webmcp-check/core';
+import { checkNavigationUrl, checkRedirectTarget, readAnnotations, type OriginPolicy } from '@webmcp-check/security-policy';
 
 export interface AdapterOptions extends OriginPolicy {
   timeoutMs?: number;
@@ -30,7 +30,7 @@ const MAX_SCHEMA_BYTES = 64_000;
  * after the tool registry settles. `document.modelContext.getTools()` returns metadata
  * only; `executeTool` is never invoked during discovery.
  */
-async function collectFrameTools(frame: Frame, timeoutMs: number): Promise<{ tools: ToolDescriptor[]; forms: DeclarativeForm[]; capabilities: DiscoveryResult['capabilities'] }> {
+async function collectFrameTools(frame: Frame, timeoutMs: number, frameLabel: string): Promise<{ tools: ToolDescriptor[]; forms: DeclarativeForm[]; capabilities: DiscoveryResult['capabilities'] }> {
     const collected = await frame.evaluate(async (timeout) => {
     type NativeTool = {
       name?: unknown; title?: unknown; description?: unknown;
@@ -153,7 +153,7 @@ async function collectFrameTools(frame: Frame, timeoutMs: number): Promise<{ too
       source: 'model-context',
       // RFC 8.1 FR-DISC-007: the owning origin is recorded so same-name tools
       // from different frames are never merged.
-      location: `document.modelContext.getTools()[${index}]${origin ? `@${origin}` : ''}`,
+      location: `${frameLabel} · document.modelContext.getTools()[${index}]${origin ? `@${origin}` : ''}`,
       ...(origin ? { origin } : {}),
       ...(unknown.length ? {} : {}),
     };
@@ -251,8 +251,9 @@ export async function discover(rawUrl: string, options: AdapterOptions = {}): Pr
       hasModelContext: false, hasGetTools: false, hasExecuteTool: false, hasRegisterTool: false, hasWaitForToolsUntil: false,
     };
 
-    for (const frame of page.frames()) {
-      const frameResult = await collectFrameTools(frame, toolsReadyTimeoutMs);
+    for (const [frameIndex, frame] of page.frames().entries()) {
+      const frameLabel = `frame[${frameIndex}]`;
+      const frameResult = await collectFrameTools(frame, toolsReadyTimeoutMs, frameLabel);
       capabilities = {
         hasModelContext: capabilities.hasModelContext || frameResult.capabilities.hasModelContext,
         hasGetTools: capabilities.hasGetTools || frameResult.capabilities.hasGetTools,
@@ -262,8 +263,8 @@ export async function discover(rawUrl: string, options: AdapterOptions = {}): Pr
         ...(frameResult.capabilities.polyfill ? { polyfill: frameResult.capabilities.polyfill } : {}),
       };
       for (const tool of frameResult.tools) {
-        // FR-DISC-007: same-name tools from different origins stay separate.
-        const duplicate = tools.find((existing) => existing.name === tool.name && existing.origin === tool.origin);
+        // FR-DISC-007: same-name tools from different frames or origins stay separate.
+        const duplicate = tools.find((existing) => existing.name === tool.name && existing.location === tool.location);
         if (!duplicate) tools.push(tool);
       }
       declarativeForms.push(...frameResult.forms);

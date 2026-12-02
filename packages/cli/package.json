@@ -1,1 +1,58 @@
-{"name":"@webmcp-so/cli","version":"0.1.0","private":true,"type":"module","bin":{"webmcp-so":"./dist/index.js"},"scripts":{"dev":"tsx src/index.ts","build":"tsup","test":"vitest run","typecheck":"tsc --noEmit -p tsconfig.json"},"dependencies":{"@webmcp-so/core":"workspace:*","@webmcp-so/config":"workspace:*","@webmcp-so/security-policy":"workspace:*","@webmcp-so/browser-adapter":"workspace:*","@webmcp-so/runner":"workspace:*","@webmcp-so/reporters":"workspace:*","playwright":"1.65.2","commander":"15.1.0","yaml":"2.9.1"},"devDependencies":{"@types/node":"22.19.0","tsx":"4.20.6","tsup":"8.5.1","typescript":"5.9.3","vitest":"4.1.12"}}
+{
+  "name": "webmcp-check",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "webmcp-check": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@webmcp-check/core": "workspace:*",
+    "@webmcp-check/config": "workspace:*",
+    "@webmcp-check/security-policy": "workspace:*",
+    "@webmcp-check/browser-adapter": "workspace:*",
+    "@webmcp-check/runner": "workspace:*",
+    "@webmcp-check/reporters": "workspace:*",
+    "playwright": "1.65.2",
+    "commander": "15.1.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "tsx": "4.20.6",
+    "tsup": "8.5.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  },
+  "description": "Local-first testing toolkit for the WebMCP browser API: discover page tools, validate contracts, run read-only journeys, and gate regressions in your own CI.",
+  "license": "MIT",
+  "author": "WebMCP.so contributors",
+  "homepage": "https://webmcp.so",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huifer/webmcp-check.git"
+  },
+  "keywords": [
+    "webmcp",
+    "mcp",
+    "testing",
+    "playwright",
+    "browser",
+    "agent",
+    "cli",
+    "e2e"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
+}

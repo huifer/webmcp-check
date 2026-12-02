@@ -1,0 +1,42 @@
+version: 1
+project:
+  name: fixture-storefront
+  baseUrl: http://127.0.0.1:8479
+runtime:
+  mode: polyfill-allowed
+  browser: chromium
+  timeoutMs: 15000
+  navigationTimeoutMs: 20000
+policy:
+  execution: read-only
+  allowedOrigins:
+    - http://127.0.0.1:8479
+  allowConsequential: false
+  allowUnknownMutationRisk: false
+  captureScreenshots: false
+  redact:
+    - password
+    - access_token
+    - authorization
+journeys:
+  - id: product-search
+    name: Search products
+    description: Call the read-only search tool and assert both the result and the page state.
+    startUrl: /
+    steps:
+      - action: waitForTools
+        timeoutMs: 10000
+      - action: assertToolExists
+        tool: search_products
+      - action: callTool
+        tool: search_products
+        input:
+          query: headphones
+        saveAs: searchResult
+      - action: assertToolResult
+        from: searchResult
+        path: /items/0/name
+        operator: exists
+      - action: assertVisible
+        text: 1 result(s)
+      - action: end

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="6" failures="0" errors="0" name="webmcp-so">
+  <testsuite name="webmcp-so.test" tests="6" failures="0" errors="0">
+    <testcase classname="webmcp-so" name="product-search-basic · step 1 · waitForTools"/>
+    <testcase classname="webmcp-so" name="product-search-basic · step 2 · assertToolExists"/>
+    <testcase classname="webmcp-so" name="product-search-basic · step 3 · callTool"/>
+    <testcase classname="webmcp-so" name="product-search-basic · step 4 · assertToolResult"/>
+    <testcase classname="webmcp-so" name="product-search-basic · step 5 · assertVisible"/>
+    <testcase classname="webmcp-so" name="product-search-basic · step 6 · end"/>
+  </testsuite>
+</testsuites>

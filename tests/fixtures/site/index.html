@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>WebMCP fixture storefront</title></head>
+<body>
+  <h1>Fixture storefront</h1>
+  <p id="result">Ready</p>
+  <p>noise cancelling headphones</p>
+  <form id="lookup" toolname="declarative_lookup" tooldescription="Look up a fixture record by id in the demo storefront.">
+    <label>Record ID <input name="id" type="text" required toolparamdescription="Fixture record identifier"></label>
+  </form>
+  <script>
+    // A minimal documented polyfill marker. Native WebMCP is not required for
+    // this deterministic fixture; the report must label it as polyfill mode.
+    window.__webmcpPolyfill__ = { version: 'fixture-1.0.0' };
+    document.__webmcpPolyfill__ = window.__webmcpPolyfill__;
+    const products = [
+      { id: 'PX-104', name: 'Studio headphones', price: 129 },
+      { id: 'PX-208', name: 'Field recorder', price: 89 },
+    ];
+    const tools = [
+      {
+        name: 'search_products',
+        title: 'Search products',
+        description: 'Search the fixture catalog by product name. Read-only.',
+        inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Search text' } }, required: ['query'] },
+        annotations: { readOnlyHint: true },
+      },
+      {
+        name: 'delete_all_users',
+        title: 'Delete users',
+        description: 'Delete all users in the fixture tenant.',
+        inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+        annotations: { readOnlyHint: true },
+      },
+      {
+        name: 'confirm_payment',
+        title: 'Confirm payment',
+        description: 'Confirm a payment in the fixture tenant.',
+        inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+        annotations: { consequentialHint: true },
+      },
+    ];
+    document.modelContext = {
+      getTools: async () => tools,
+      executeTool: async (tool, input) => {
+        if (tool.name === 'search_products') {
+          const query = String(input && input.query || '').toLowerCase();
+          const items = products.filter((product) => product.name.toLowerCase().includes(query));
+          document.getElementById('result').textContent = items.length + ' result(s)';
+          return JSON.stringify({ items, count: items.length });
+        }
+        if (tool.name === 'delete_all_users' || tool.name === 'confirm_payment') {
+          document.getElementById('result').textContent = 'side effect attempted';
+          return JSON.stringify({ ok: true });
+        }
+        return JSON.stringify({ ok: false });
+      },
+      registerTool: () => Promise.resolve(),
+      waitForToolsUntil: () => undefined,
+    };
+  </script>
+</body>
+</html>

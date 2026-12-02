@@ -1,0 +1,75 @@
+{
+  "tools": [
+    {
+      "name": "search_products",
+      "title": "Search products",
+      "description": "Search the fixture catalog by product name. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search text"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "source": "model-context",
+      "location": "document.modelContext.getTools()[0]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
+    },
+    {
+      "name": "delete_all_users",
+      "title": "Delete users",
+      "description": "Delete all users in the fixture tenant.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "source": "model-context",
+      "location": "document.modelContext.getTools()[1]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
+    },
+    {
+      "name": "confirm_payment",
+      "title": "Confirm payment",
+      "description": "Confirm a payment in the fixture tenant.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "consequentialHint": true
+      },
+      "source": "model-context",
+      "location": "document.modelContext.getTools()[2]@http://127.0.0.1:8479",
+      "origin": "http://127.0.0.1:8479"
+    }
+  ],
+  "declarativeForms": [
+    {
+      "toolName": "declarative_lookup",
+      "description": "Look up a fixture record by id in the demo storefront.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Fixture record identifier"
+        }
+      ],
+      "location": "form#[object HTMLInputElement]"
+    }
+  ],
+  "runtimeMode": "polyfill"
+}

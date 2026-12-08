@@ -146,17 +146,24 @@ journeys:
 
 ## CI integration
 
-```yaml
-# .github/workflows/webmcp.yml
-- uses: actions/setup-node@v4
-  with: { node-version: '22' }
-- run: pnpm install
-- run: pnpm exec playwright install chromium
-- run: npx webmcp-check scan https://staging.example.com
-- run: npx webmcp-check compare --baseline .webmcp-check/baseline/report.json
+The `compare` command is the CI gate: it exits non-zero when the current run
+differs from an approved baseline. Wire it into any CI system (no webmcp-specific
+integration required):
+
+```sh
+# 1. Install
+npm install --save-dev webmcp-check
+pnpm exec playwright install chromium
+
+# 2. Scan the preview URL
+npx webmcp-check scan https://staging.example.com
+
+# 3. Gate the merge: non-zero exit on regression
+npx webmcp-check compare --baseline .webmcp-check/baseline/report.json
 ```
 
-A failing `compare` exits non-zero, blocking the merge.
+Store the baseline `report.json` in the repo (or as a CI artifact) and update it
+deliberately when the tool surface legitimately changes.
 
 ---
 

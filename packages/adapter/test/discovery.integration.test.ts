@@ -6,28 +6,51 @@ import { discover } from '../src/discovery'
 // They are skipped by default. Run with `SKIP_INTEGRATION=0 pnpm test` to enable.
 
 const SKIP = process.env.SKIP_INTEGRATION !== '0'
-const FIXTURE_BASE = 'http://localhost:8788' // Served by the test harness
 
-let browser: Browser
+let browser: Browser | undefined
+
+// Quick probe to check if this Chromium build supports WebMCP
+async function checkWebMCPSupport(): Promise<boolean> {
+  const probe = await chromium.launch({
+    headless: true,
+    args: ['--enable-features=WebMCPTesting'],
+  })
+  const page = await probe.newPage()
+  await page.goto('about:blank')
+  const hasSupport = await page.evaluate(() => 'modelContext' in document)
+  await probe.close()
+  return hasSupport
+}
 
 beforeAll(async () => {
   if (SKIP) return
+
+  const hasWebMCP = await checkWebMCPSupport()
+  if (!hasWebMCP) {
+    console.log('[integration] WebMCP not available in this Chromium build — skipping integration tests')
+    return
+  }
+
   browser = await chromium.launch({
     headless: true,
     args: ['--enable-features=WebMCPTesting'],
   })
-}, 60000)
+}, 120000)
 
 afterAll(async () => {
   if (browser) await browser.close()
 })
 
-describe.skipIf(SKIP)('discovery integration (requires local fixture server)', () => {
+function hasBrowser(): boolean {
+  return browser !== undefined
+}
+
+describe.skipIf(SKIP || !hasBrowser())('discovery integration (requires local fixture server + WebMCP support)', () => {
   it('native mode on fixture site', async () => {
     const { result } = await discover({
       url: `file://${import.meta.dirname}/../../../examples/fixture-site/index.html`,
       launchArgs: ['--enable-features=WebMCPTesting'],
-    }, browser)
+    }, browser!)
 
     expect(result.mode).toBe('native')
     expect(result.tools.length).toBeGreaterThanOrEqual(4)
@@ -37,7 +60,6 @@ describe.skipIf(SKIP)('discovery integration (requires local fixture server)', (
     expect(names).toContain('checkout')
     expect(names).toContain('fetch_reviews')
 
-    // Check annotations are captured
     const search = result.tools.find(t => t.name === 'search_products')
     expect(search?.annotations?.readOnlyHint).toBe(true)
 
@@ -56,7 +78,7 @@ describe.skipIf(SKIP)('discovery integration (requires local fixture server)', (
     const { result } = await discover({
       url: `file://${import.meta.dirname}/../../../examples/fixture-site/polyfill.html`,
       launchArgs: ['--enable-features=WebMCPTesting'],
-    }, browser)
+    }, browser!)
 
     expect(result.mode).toBe('polyfill')
     expect(result.tools).toHaveLength(1)
@@ -67,7 +89,7 @@ describe.skipIf(SKIP)('discovery integration (requires local fixture server)', (
     const { result } = await discover({
       url: `file://${import.meta.dirname}/../../../examples/fixture-site/declarative.html`,
       launchArgs: ['--enable-features=WebMCPTesting'],
-    }, browser)
+    }, browser!)
 
     expect(result.mode).toBe('source-only')
     expect(result.declarativeTools.length).toBe(2)
@@ -79,7 +101,7 @@ describe.skipIf(SKIP)('discovery integration (requires local fixture server)', (
     const { result } = await discover({
       url: `file://${import.meta.dirname}/../../../examples/fixture-site/unsupported.html`,
       launchArgs: ['--enable-features=WebMCPTesting'],
-    }, browser)
+    }, browser!)
 
     expect(result.mode).toBe('unsupported')
     expect(result.tools.length).toBe(0)
@@ -90,9 +112,8 @@ describe.skipIf(SKIP)('discovery integration (requires local fixture server)', (
     const { result } = await discover({
       url: `file://${import.meta.dirname}/../../../examples/fixture-site/permissions-policy.html`,
       launchArgs: ['--enable-features=WebMCPTesting'],
-    }, browser)
+    }, browser!)
 
-    // The policy disables the feature, so modelContext may not exist or be unusable
     expect(result.permissionsPolicy.toolsAllowed).toBe(false)
     expect(result.findings.some(f => f.code === 'PERMISSIONS_POLICY_BLOCKS_TOOLS')).toBe(true)
   })

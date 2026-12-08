@@ -9,63 +9,63 @@
  * - findings.json (just findings for PR annotations)
  */
 
-import fs from 'node:fs'
-import path from 'node:path'
+import fs from 'node:fs';
+import path from 'node:path';
 import type {
   NormalizedTool,
   Finding,
   Capabilities,
   RuntimeMode,
   VersionChange,
-} from '@webmcp-check/spec'
-import type { DeclarativeTool } from '@webmcp-check/adapter'
-import type { ExecutionDecision } from '@webmcp-check/policy'
+} from '@webmcp-check/spec';
+import type { DeclarativeTool } from '@webmcp-check/adapter';
+import type { ExecutionDecision } from '@webmcp-check/policy';
 
 // --- Schema version ---------------------------------------------------------
 
-export const REPORT_SCHEMA_VERSION = 1
+export const REPORT_SCHEMA_VERSION = 1;
 
 // --- Types ------------------------------------------------------------------
 
 export interface RunMetadata {
-  id: string
-  startedAt: string
-  finishedAt: string
-  mode: RuntimeMode
-  modeExplanation: string
-  url: string
-  finalUrl: string
-  chromiumVersion: string | null
-  applicableChanges: VersionChange[]
-  capabilities: Capabilities
-  permissionsPolicy: { toolsAllowed: boolean }
+  id: string;
+  startedAt: string;
+  finishedAt: string;
+  mode: RuntimeMode;
+  modeExplanation: string;
+  url: string;
+  finalUrl: string;
+  chromiumVersion: string | null;
+  applicableChanges: VersionChange[];
+  capabilities: Capabilities;
+  permissionsPolicy: { toolsAllowed: boolean };
 }
 
 export interface JourneyResult {
-  name: string
-  startedAt: string
-  finishedAt: string
+  name: string;
+  startedAt: string;
+  finishedAt: string;
   steps: Array<{
-    tool: string
-    input: Record<string, unknown>
-    allowed: boolean
-    risk: string
-    success: boolean
-    error?: string
-    durationMs: number
-  }>
-  passed: boolean
+    tool: string;
+    input: Record<string, unknown>;
+    allowed: boolean;
+    risk: string;
+    success: boolean;
+    error?: string;
+    durationMs: number;
+  }>;
+  passed: boolean;
 }
 
 export interface Report {
-  reportSchemaVersion: typeof REPORT_SCHEMA_VERSION
-  run: RunMetadata
-  tools: NormalizedTool[]
-  declarativeTools: DeclarativeTool[]
-  droppedToolCount: number
-  findings: Finding[]
-  decisions: ExecutionDecision[]
-  journeys?: JourneyResult[]
+  reportSchemaVersion: typeof REPORT_SCHEMA_VERSION;
+  run: RunMetadata;
+  tools: NormalizedTool[];
+  declarativeTools: DeclarativeTool[];
+  droppedToolCount: number;
+  findings: Finding[];
+  decisions: ExecutionDecision[];
+  journeys?: JourneyResult[];
 }
 
 // --- Redaction --------------------------------------------------------------
@@ -73,88 +73,88 @@ export interface Report {
 /** Built-in secret patterns (compiled once). */
 const SECRET_PATTERNS: RegExp[] = [
   // API keys (common prefixes)
-  /[aA][pP][iI][-_]?[kK][eE][yY]\s*[:=]\s*["']?[a-zA-Z0-9_\-]{20,}/g,
-  /[sS][eE][cC][rR][eE][tT]\s*[:=]\s*["']?[a-zA-Z0-9_\-]{20,}/g,
-  /[tT][oO][kK][eE][nN]\s*[:=]\s*["']?[a-zA-Z0-9_\-]{20,}/g,
+  /[aA][pP][iI][-_]?[kK][eE][yY]\s*[:=]\s*["']?[a-zA-Z0-9_-]{20,}/g,
+  /[sS][eE][cC][rR][eE][tT]\s*[:=]\s*["']?[a-zA-Z0-9_-]{20,}/g,
+  /[tT][oO][kK][eE][nN]\s*[:=]\s*["']?[a-zA-Z0-9_-]{20,}/g,
   // AWS
   /AKIA[0-9A-Z]{16}/g,
   // JWT
-  /eyJ[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+/g,
+  /eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g,
   // Private keys
   /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/g,
   // Connection strings
   /(?:postgres|mysql|mongodb|redis):\/\/[^'"\s]+/g,
   // Authorization headers
-  /[aA]uthorization\s*[:=]\s*["']?Bearer\s+[a-zA-Z0-9_\-\.]+/g,
+  /[aA]uthorization\s*[:=]\s*["']?Bearer\s+[a-zA-Z0-9_\-.]+/g,
   // Generic key=value patterns with long values
-  /(?:key|secret|password|pwd)\s*[:=]\s*["']?[a-zA-Z0-9_\-]{32,}/g,
+  /(?:key|secret|password|pwd)\s*[:=]\s*["']?[a-zA-Z0-9_-]{32,}/g,
   // Brace-wrapped secrets like {{SECRET_xxx}}
   /\{\{(?:api[_-]?key|secret|token|password|pwd)(?:_\w+)?\}\}/gi,
-]
+];
 
 /** Redact secrets in a string. */
 export function redactString(input: string, customPatterns: RegExp[] = []): string {
-  let out = input
+  let out = input;
   for (const pattern of [...SECRET_PATTERNS, ...customPatterns]) {
-    out = out.replace(pattern, (match) => {
+    out = out.replace(pattern, match => {
       // Keep the key name if present, redact the value
-      const eq = match.indexOf('=')
-      const colon = match.indexOf(':')
-      const sep = eq > -1 && (colon === -1 || eq < colon) ? '=' : ':'
-      const idx = match.indexOf(sep)
+      const eq = match.indexOf('=');
+      const colon = match.indexOf(':');
+      const sep = eq > -1 && (colon === -1 || eq < colon) ? '=' : ':';
+      const idx = match.indexOf(sep);
       if (idx > -1) {
-        return match.slice(0, idx + 1) + ' [REDACTED]'
+        return match.slice(0, idx + 1) + ' [REDACTED]';
       }
-      return '[REDACTED]'
-    })
+      return '[REDACTED]';
+    });
   }
-  return out
+  return out;
 }
 
 /** Redact an entire JSON-serializable value. */
 export function redactValue(value: unknown, customPatterns: RegExp[] = []): unknown {
-  if (typeof value === 'string') return redactString(value, customPatterns)
-  if (Array.isArray(value)) return value.map((v) => redactValue(v, customPatterns))
+  if (typeof value === 'string') return redactString(value, customPatterns);
+  if (Array.isArray(value)) return value.map(v => redactValue(v, customPatterns));
   if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {}
+    const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = redactValue(v, customPatterns)
+      out[k] = redactValue(v, customPatterns);
     }
-    return out
+    return out;
   }
-  return value
+  return value;
 }
 
 /** Build custom patterns from user config. */
 export function buildCustomPatterns(redactConfig: string[] = []): RegExp[] {
-  return redactConfig.map((pattern) => {
+  return redactConfig.map(pattern => {
     try {
-      return new RegExp(pattern, 'g')
+      return new RegExp(pattern, 'g');
     } catch {
       // Fallback: literal string match
-      return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')
+      return new RegExp(pattern.replace(/[.*+?^${}()|[..]/g, '.$&'), 'g');
     }
-  })
+  });
 }
 
 // --- Report builders --------------------------------------------------------
 
 /** Generate a run ID: timestamp + random suffix. */
 export function generateRunId(): string {
-  const ts = new Date().toISOString().replace(/[:.]/g, '-')
-  const rand = Math.random().toString(36).slice(2, 8)
-  return `${ts}-${rand}`
+  const ts = new Date().toISOString().replace(/[:.]/g, '-');
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${ts}-${rand}`;
 }
 
 /** Build the full Report object. */
 export function buildReport(input: {
-  run: RunMetadata
-  tools: NormalizedTool[]
-  declarativeTools: DeclarativeTool[]
-  droppedToolCount: number
-  findings: Finding[]
-  decisions: ExecutionDecision[]
-  journeys?: JourneyResult[]
+  run: RunMetadata;
+  tools: NormalizedTool[];
+  declarativeTools: DeclarativeTool[];
+  droppedToolCount: number;
+  findings: Finding[];
+  decisions: ExecutionDecision[];
+  journeys?: JourneyResult[];
 }): Report {
   return {
     reportSchemaVersion: REPORT_SCHEMA_VERSION,
@@ -165,66 +165,79 @@ export function buildReport(input: {
     findings: input.findings,
     decisions: input.decisions,
     journeys: input.journeys,
-  }
+  };
 }
 
 /** Write all run artifacts to a directory. */
 export async function writeRunArtifacts(
   report: Report,
   runDir: string,
-  redactConfig: string[] = [],
-): Promise<{ reportPath: string; htmlPath: string; junitPath: string; snapshotPath: string; findingsPath: string }> {
-  const customPatterns = buildCustomPatterns(redactConfig)
-  const runId = report.run.id
-  const base = path.join(runDir, runId)
-  await fs.promises.mkdir(base, { recursive: true })
+  redactConfig: string[] = []
+): Promise<{
+  reportPath: string;
+  htmlPath: string;
+  junitPath: string;
+  snapshotPath: string;
+  findingsPath: string;
+}> {
+  const customPatterns = buildCustomPatterns(redactConfig);
+  const runId = report.run.id;
+  const base = path.join(runDir, runId);
+  await fs.promises.mkdir(base, { recursive: true });
 
   // 1. report.json (redacted)
-  const redactedReport = redactValue(report, customPatterns) as Report
-  const reportPath = path.join(base, 'report.json')
-  await fs.promises.writeFile(reportPath, JSON.stringify(redactedReport, null, 2), 'utf8')
+  const redactedReport = redactValue(report, customPatterns) as Report;
+  const reportPath = path.join(base, 'report.json');
+  await fs.promises.writeFile(reportPath, JSON.stringify(redactedReport, null, 2), 'utf8');
 
   // 2. tool-snapshot.json (redacted, raw surface for diffing)
-  const snapshotPath = path.join(base, 'tool-snapshot.json')
+  const snapshotPath = path.join(base, 'tool-snapshot.json');
   await fs.promises.writeFile(
     snapshotPath,
-    JSON.stringify(redactValue({ tools: report.tools, declarativeTools: report.declarativeTools }, customPatterns), null, 2),
-    'utf8',
-  )
+    JSON.stringify(
+      redactValue(
+        { tools: report.tools, declarativeTools: report.declarativeTools },
+        customPatterns
+      ),
+      null,
+      2
+    ),
+    'utf8'
+  );
 
   // 3. findings.json (redacted, just findings for PR annotations)
-  const findingsPath = path.join(base, 'findings.json')
+  const findingsPath = path.join(base, 'findings.json');
   await fs.promises.writeFile(
     findingsPath,
     JSON.stringify(redactValue(report.findings, customPatterns), null, 2),
-    'utf8',
-  )
+    'utf8'
+  );
 
   // 4. report.html (standalone, no JS)
-  const htmlPath = path.join(base, 'report.html')
-  await fs.promises.writeFile(htmlPath, renderHtmlReport(redactedReport), 'utf8')
+  const htmlPath = path.join(base, 'report.html');
+  await fs.promises.writeFile(htmlPath, renderHtmlReport(redactedReport), 'utf8');
 
   // 5. junit.xml (CI-friendly)
-  const junitPath = path.join(base, 'junit.xml')
-  await fs.promises.writeFile(junitPath, renderJunitXml(redactedReport), 'utf8')
+  const junitPath = path.join(base, 'junit.xml');
+  await fs.promises.writeFile(junitPath, renderJunitXml(redactedReport), 'utf8');
 
-  return { reportPath, htmlPath, junitPath, snapshotPath, findingsPath }
+  return { reportPath, htmlPath, junitPath, snapshotPath, findingsPath };
 }
 
 // --- HTML report ------------------------------------------------------------
 
 export function renderHtmlReport(report: Report): string {
-  const { run, tools, findings, decisions, journeys } = report
-  const errorCount = findings.filter((f) => f.severity === 'error').length
-  const warningCount = findings.filter((f) => f.severity === 'warning').length
-  const infoCount = findings.filter((f) => f.severity === 'info').length
+  const { run, tools, findings, decisions, journeys } = report;
+  const errorCount = findings.filter(f => f.severity === 'error').length;
+  const warningCount = findings.filter(f => f.severity === 'warning').length;
+  const infoCount = findings.filter(f => f.severity === 'info').length;
 
   const modeBadge = {
     native: '<span class="badge native">Native ✅</span>',
     polyfill: '<span class="badge polyfill">Polyfill ⚠️</span>',
     'source-only': '<span class="badge source">Source-only 📄</span>',
     unsupported: '<span class="badge unsupported">Unsupported ❌</span>',
-  }[run.mode]
+  }[run.mode];
 
   const riskBadge = (risk: string) => {
     const colors: Record<string, string> = {
@@ -234,14 +247,14 @@ export function renderHtmlReport(report: Report): string {
       'read-only': '#16a34a',
       'untrusted-output': '#f59e0b',
       'debug-only': '#6b7280',
-    }
-    return `<span class="risk" style="background:${colors[risk] || '#6b7280'}">${risk}</span>`
-  }
+    };
+    return `<span class="risk" style="background:${colors[risk] || '#6b7280'}">${risk}</span>`;
+  };
 
   const severityBadge = (sev: string) => {
-    const colors = { error: '#dc2626', warning: '#f59e0b', info: '#3b82f6' }
-    return `<span class="sev" style="background:${colors[sev as keyof typeof colors] || '#6b7280'}">${sev}</span>`
-  }
+    const colors = { error: '#dc2626', warning: '#f59e0b', info: '#3b82f6' };
+    return `<span class="sev" style="background:${colors[sev as keyof typeof colors] || '#6b7280'}">${sev}</span>`;
+  };
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -300,7 +313,9 @@ export function renderHtmlReport(report: Report): string {
   <h2>Mode Explanation</h2>
   <p>${run.modeExplanation}</p>
 
-  ${run.applicableChanges.length > 0 ? `
+  ${
+    run.applicableChanges.length > 0
+      ? `
   <h2>Applicable Chrome Version Changes</h2>
   <table>
     <thead><tr><th>Version</th><th>Change</th></tr></thead>
@@ -308,20 +323,29 @@ export function renderHtmlReport(report: Report): string {
       ${run.applicableChanges.map(c => `<tr><td class="mono">${c.version}</td><td>${c.change}</td></tr>`).join('')}
     </tbody>
   </table>
-  ` : ''}
+  `
+      : ''
+  }
 
   <h2>Discovered Tools (${tools.length})</h2>
-  ${tools.length === 0 ? '<p><em>No tools discovered.</em></p>' : `
+  ${
+    tools.length === 0
+      ? '<p><em>No tools discovered.</em></p>'
+      : `
   <table>
     <thead><tr><th>Name</th><th>Title</th><th>Description</th><th>Input Schema</th><th>Output Schema</th><th>Annotations</th><th>Risk</th><th>Decision</th></tr></thead>
     <tbody>
-      ${tools.map(t => {
-        const d = decisions.find(x => x.tool === t.name)
-        const ann = t.annotations
-        const annStr = ann
-          ? Object.entries(ann).filter(([,v]) => v).map(([k]) => k).join(', ') || 'none'
-          : 'none (all false)'
-        return `<tr>
+      ${tools
+        .map(t => {
+          const d = decisions.find(x => x.tool === t.name);
+          const ann = t.annotations;
+          const annStr = ann
+            ? Object.entries(ann)
+                .filter(([, v]) => v)
+                .map(([k]) => k)
+                .join(', ') || 'none'
+            : 'none (all false)';
+          return `<tr>
           <td class="mono">${t.name}</td>
           <td>${t.title || '—'}</td>
           <td>${t.description.slice(0, 100)}${t.description.length > 100 ? '…' : ''}</td>
@@ -329,85 +353,117 @@ export function renderHtmlReport(report: Report): string {
           <td>${t.outputSchema ? '✅' : '❌'}</td>
           <td class="mono">${annStr}</td>
           <td>${d ? riskBadge(d.risk) : '—'}</td>
-          <td>${d ? (d.allowed ? '✅ Allowed' : (d.requiresHumanReview ? '👤 Human review' : '🚫 Blocked')) : '—'}</td>
-        </tr>`
-      }).join('')}
+          <td>${d ? (d.allowed ? '✅ Allowed' : d.requiresHumanReview ? '👤 Human review' : '🚫 Blocked') : '—'}</td>
+        </tr>`;
+        })
+        .join('')}
     </tbody>
   </table>
-  `}
+  `
+  }
 
-  ${report.declarativeTools.length > 0 ? `
+  ${
+    report.declarativeTools.length > 0
+      ? `
   <h2>Declarative Tools (${report.declarativeTools.length})</h2>
   <table>
     <thead><tr><th>Name</th><th>Description</th><th>Auto-submit</th><th>Parameters</th></tr></thead>
     <tbody>
-      ${report.declarativeTools.map(t => `<tr>
+      ${report.declarativeTools
+        .map(
+          t => `<tr>
         <td class="mono">${t.name}</td>
         <td>${t.description}</td>
         <td>${t.autoSubmit ? '✅' : '❌'}</td>
         <td>${t.params.map((p: { name: string; type: string }) => `<code>${p.name}</code> (${p.type})`).join(', ') || 'none'}</td>
-      </tr>`).join('')}
+      </tr>`
+        )
+        .join('')}
     </tbody>
   </table>
-  ` : ''}
+  `
+      : ''
+  }
 
   <h2>Findings (${findings.length})</h2>
-  ${findings.length === 0 ? '<p><em>No findings.</em></p>' : `
+  ${
+    findings.length === 0
+      ? '<p><em>No findings.</em></p>'
+      : `
   <table class="findings-table">
     <thead><tr><th>Code</th><th>Severity</th><th>Tool</th><th>Message</th><th>Suggestion</th></tr></thead>
     <tbody>
-      ${findings.map(f => `<tr>
+      ${findings
+        .map(
+          f => `<tr>
         <td class="mono">${f.code}</td>
         <td>${severityBadge(f.severity)}</td>
         <td>${f.tool ? `<code>${f.tool}</code>` : '—'}</td>
         <td>${f.message}</td>
         <td>${f.suggestion || '—'}</td>
-      </tr>`).join('')}
+      </tr>`
+        )
+        .join('')}
     </tbody>
   </table>
-  `}
+  `
+  }
 
-  ${journeys && journeys.length > 0 ? `
+  ${
+    journeys && journeys.length > 0
+      ? `
   <h2>Journey Results</h2>
-  ${journeys.map(j => `
+  ${journeys
+    .map(
+      j => `
     <h3>${j.name} ${j.passed ? '✅ Passed' : '❌ Failed'}</h3>
     <p class="mono">${j.startedAt} → ${j.finishedAt}</p>
-    ${j.steps.map(s => `
+    ${j.steps
+      .map(
+        s => `
       <div class="journey-step ${s.success ? 'pass' : s.allowed ? 'fail' : 'blocked'}">
         <strong>${s.tool}</strong> — ${s.allowed ? (s.success ? '✅ Success' : '❌ Failed') : '🚫 Blocked'}
         ${s.error ? `<br><span class="mono">${s.error}</span>` : ''}
         <br><small>Input: ${JSON.stringify(s.input)} · Risk: ${s.risk} · ${s.durationMs}ms</small>
       </div>
-    `).join('')}
-  `).join('')}
-  ` : ''}
+    `
+      )
+      .join('')}
+  `
+    )
+    .join('')}
+  `
+      : ''
+  }
 
   <hr style="margin: 3rem 0;">
   <p class="mono" style="color: #9ca3af; font-size: 0.875rem;">
     Generated by webmcp-check · Schema v${report.reportSchemaVersion} · ${new Date().toISOString()}
   </p>
 </body>
-</html>`
+</html>`;
 }
 
 // --- JUnit XML --------------------------------------------------------------
 
 export function renderJunitXml(report: Report): string {
-  const { run, findings, decisions, journeys } = report
-  const testCases: string[] = []
+  const { run, findings, decisions, journeys } = report;
+  const testCases: string[] = [];
 
   // Each error finding → failed test case
   for (const f of findings) {
     if (f.severity === 'error') {
       testCases.push(`    <testcase classname="webmcp-check.findings" name="${escapeXml(f.code)}" tool="${escapeXml(f.tool || '')}">
-      <failure message="${escapeXml(f.message)}">${escapeXml(f.rationale || '')}\nSuggestion: ${escapeXml(f.suggestion || '')}</failure>
-    </testcase>`)
+      <failure message="${escapeXml(f.message)}">${escapeXml(f.rationale || '')}.Suggestion: ${escapeXml(f.suggestion || '')}</failure>
+    </testcase>`);
     } else if (f.severity === 'warning') {
       testCases.push(`    <testcase classname="webmcp-check.findings" name="${escapeXml(f.code)}" tool="${escapeXml(f.tool || '')}">
       <skipped>Warning: ${escapeXml(f.message)}</skipped>
-    </testcase>`)
+    </testcase>`);
     } else {
-      testCases.push(`    <testcase classname="webmcp-check.findings" name="${escapeXml(f.code)}" tool="${escapeXml(f.tool || '')}" />`)
+      testCases.push(
+        `    <testcase classname="webmcp-check.findings" name="${escapeXml(f.code)}" tool="${escapeXml(f.tool || '')}" />`
+      );
     }
   }
 
@@ -417,30 +473,33 @@ export function renderJunitXml(report: Report): string {
       for (const s of j.steps) {
         if (s.allowed) {
           if (s.success) {
-            testCases.push(`    <testcase classname="webmcp-check.journey.${escapeXml(j.name)}" name="${escapeXml(s.tool)}" time="${(s.durationMs / 1000).toFixed(3)}" />`)
+            testCases.push(
+              `    <testcase classname="webmcp-check.journey.${escapeXml(j.name)}" name="${escapeXml(s.tool)}" time="${(s.durationMs / 1000).toFixed(3)}" />`
+            );
           } else {
             testCases.push(`    <testcase classname="webmcp-check.journey.${escapeXml(j.name)}" name="${escapeXml(s.tool)}" time="${(s.durationMs / 1000).toFixed(3)}">
       <failure message="${escapeXml(s.error || 'Step failed')}">${escapeXml(JSON.stringify(s.input))}</failure>
-    </testcase>`)
+    </testcase>`);
           }
         } else {
           testCases.push(`    <testcase classname="webmcp-check.journey.${escapeXml(j.name)}" name="${escapeXml(s.tool)}">
       <skipped>Blocked by policy (risk: ${escapeXml(s.risk)})</skipped>
-    </testcase>`)
+    </testcase>`);
         }
       }
     }
   }
 
-  const total = testCases.length
-  const failures = findings.filter(f => f.severity === 'error').length
-  const skipped = findings.filter(f => f.severity === 'warning').length +
-    (journeys?.flatMap(j => j.steps).filter(s => !s.allowed).length ?? 0)
+  const total = testCases.length;
+  const failures = findings.filter(f => f.severity === 'error').length;
+  const skipped =
+    findings.filter(f => f.severity === 'warning').length +
+    (journeys?.flatMap(j => j.steps).filter(s => !s.allowed).length ?? 0);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <testsuite name="webmcp-check" tests="${total}" failures="${failures}" skipped="${skipped}" timestamp="${run.startedAt}" hostname="local">
-${testCases.join('\n')}
-</testsuite>`
+${testCases.join('.')}
+</testsuite>`;
 }
 
 function escapeXml(str: string): string {
@@ -449,5 +508,5 @@ function escapeXml(str: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;')
+    .replace(/'/g, '&apos;');
 }

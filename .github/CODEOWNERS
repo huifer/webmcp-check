@@ -1,0 +1,29 @@
+# CODEOWNERS for webmcp-check
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Global owners
+* @huifer
+
+# Package-specific owners
+/packages/spec/ @huifer
+/packages/adapter/ @huifer
+/packages/policy/ @huifer
+/packages/report/ @huifer
+/packages/cli/ @huifer
+
+# Documentation
+/docs/ @huifer
+/PRODUCT.md @huifer
+/CHANGELOG.md @huifer
+/README.md @huifer
+
+# CI / GitHub
+/.github/ @huifer
+
+# Configuration
+/package.json @huifer
+/pnpm-workspace.yaml @huifer
+/tsconfig.json @huifer
+
+# Examples / Fixtures
+/examples/ @huifer

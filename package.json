@@ -1,6 +1,6 @@
 {
   "name": "webmcp-check",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Local-first toolkit for testing the WebMCP browser API (document.modelContext): discover page tools, validate contracts, run read-only journeys, gate regressions in your own CI.",
   "license": "MIT",
@@ -32,10 +32,39 @@
     "dev": "pnpm --filter @webmcp-check/cli dev",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm exec markdownlint-cli2 \"README.md\" \"CHANGELOG.md\" \"CONTRIBUTING.md\" \"SECURITY.md\" \"CODE_OF_CONDUCT.md\" \"PRODUCT.md\" \"docs/**/*.md\" \".github/**/*.md\" && pnpm exec yamllint .github/workflows/ci.yml .github/dependabot.yml .github/FUNDING.yml pnpm-workspace.yaml && pnpm exec eslint --cache packages/**/src",
+    "lint:md": "pnpm exec markdownlint-cli2 \"README.md\" \"CHANGELOG.md\" \"CONTRIBUTING.md\" \"SECURITY.md\" \"CODE_OF_CONDUCT.md\" \"PRODUCT.md\" \"docs/**/*.md\" \".github/**/*.md\"",
+    "lint:yaml": "pnpm exec yamllint .github/workflows/ci.yml .github/dependabot.yml .github/FUNDING.yml pnpm-workspace.yaml",
+    "lint:eslint": "pnpm exec eslint --cache packages/**/src",
     "check": "pnpm typecheck && pnpm test && pnpm build",
-    "verify:protocol": "node scripts/verify-protocol-sources.mjs"
+    "verify:protocol": "node scripts/verify-protocol-sources.mjs",
+    "prepare": "pnpm exec husky install"
+  },
+  "lint-staged": {
+    "*.{ts,js,json,md,yaml,yml}": [
+      "prettier --write"
+    ],
+    "packages/**/src/*.ts": [
+      "pnpm exec eslint --fix"
+    ]
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "@changesets/cli": "~3.1.0",
+    "@commitlint/cli": "~21.3.0",
+    "@commitlint/config-conventional": "~21.3.0",
+    "@eslint/js": "~10.0.1",
+    "@typescript-eslint/eslint-plugin": "~8.74.0",
+    "@typescript-eslint/parser": "~8.74.0",
+    "commitlint": "~21.3.0",
+    "eslint": "~9.17.0",
+    "eslint-config-prettier": "~10.1.9",
+    "husky": "~9.1.7",
+    "lint-staged": "~17.7.0",
+    "markdownlint-cli2": "~0.17.2",
+    "prettier": "~3.4.2",
+    "tsup": "~8.5.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "~8.74.0",
+    "yaml-lint": "~1.3.0"
   }
 }

@@ -1,0 +1,74 @@
+# Dependabot configuration for webmcp-check
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # npm dependencies (root + packages)
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 10
+    reviewers:
+      - 'huifer'
+    assignees:
+      - 'huifer'
+    labels:
+      - 'dependencies'
+      - 'npm'
+    commit-message:
+      prefix: 'chore(deps): '
+      include: 'scope'
+    groups:
+      dev-dependencies:
+        patterns:
+          - '@types/*'
+          - 'typescript'
+          - 'vitest'
+          - 'tsup'
+          - 'tsx'
+          - 'commander'
+          - 'yaml'
+        update-types:
+          - 'minor'
+          - 'patch'
+      playwright:
+        patterns:
+          - 'playwright'
+          - '@playwright/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+    # Auto-merge for patch updates
+    allow:
+      - dependency-type: 'direct'
+        update-type: 'version-update:semver-patch'
+      - dependency-type: 'indirect'
+        update-type: 'version-update:semver-patch'
+    automerged_updates:
+      - match:
+          update_type: 'version-update:semver-patch'
+        commit-message:
+          prefix: 'chore(deps): '
+          include: 'scope'
+
+  # GitHub Actions
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 5
+    reviewers:
+      - 'huifer'
+    labels:
+      - 'dependencies'
+      - 'github-actions'
+    commit-message:
+      prefix: 'chore(ci): '
+      include: 'scope'

@@ -1,0 +1,18 @@
+{
+  "default": true,
+  "MD003": { "style": "atx" },
+  "MD004": { "style": "dash" },
+  "MD007": { "indent": 2 },
+  "MD013": false,
+  "MD024": { "siblings_only": true },
+  "MD025": { "front_matter": "" },
+  "MD029": false,
+  "MD031": false,
+  "MD033": { "allowed_elements": ["details", "summary", "br", "p", "img", "a", "strong", "em", "code", "pre", "table", "thead", "tbody", "tr", "th", "td", "ul", "ol", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "sub"] },
+  "MD034": false,
+  "MD040": false,
+  "MD041": false,
+  "MD047": false,
+  "MD051": { "style": "atx" },
+  "MD053": false
+}

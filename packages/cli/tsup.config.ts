@@ -10,7 +10,8 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   shims: false,
-  noExternal: ['@webmcp-check/*', 'playwright'],
+  noExternal: [],
+  external: ['playwright'],
   esbuildOptions(options) {
     options.banner = {
       js: '#!/usr/bin/env node',

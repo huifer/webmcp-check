@@ -1,0 +1,19 @@
+# Ignore generated files and node_modules
+node_modules/
+dist/
+.webmcp-check/
+coverage/
+*.log
+.pnpm-store/
+
+# Ignore CHANGELOG (special format)
+CHANGELOG.md
+
+# Ignore auto-generated files
+.github/dependabot.yml
+.github/CODEOWNERS
+.github/FUNDING.yml
+
+# Ignore nested node_modules in packages
+packages/*/node_modules/
+packages/*/*/node_modules/

@@ -2,43 +2,42 @@
 
 ## One-sentence value
 
-A local-first, zero-telemetry toolkit that turns a page's `document.modelContext` into a
-testable contract — discover, lint, and gate it in your own CI.
+A local-first, zero-telemetry toolkit that turns a page's `document.modelContext` into a testable contract — discover,
+lint, and gate it in your own CI.
 
 ---
 
 ## The problem (what we solve)
 
-WebMCP lets a page expose JavaScript tools to browser agents. The spec is
-small, but the failure modes are large and *silent*:
+WebMCP lets a page expose JavaScript tools to browser agents. The spec is small, but the failure modes are large and
+_silent_:
 
-| Silent failure | Why it matters |
-|----------------|----------------|
-| Empty / vague description | Agent cannot decide when to call the tool. |
-| Over-long description | Chrome guidance: 500 chars tool, 150 chars/property. Wasted context. |
-| Schema an agent can never satisfy | `required: ['bar']` but `bar` not in `properties` — no valid input exists. |
-| Missing `readOnlyHint` (the spec default is `false`) | Agent must assume mutation. Safe tools blocked by default. |
-| `readOnlyHint: true` on a name like `delete_account` | Annotations are *claims*, not guarantees. We do not resolve the contradiction. |
-| `consequentialHint: true` (payments, bookings) | Must never run automatically; human decides. |
-| `untrustedContentHint: true` | Output may contain injection payloads; straight into agent context. |
-| Late / unstable registration (SPA route change) | Tool surface changes under the agent's feet. |
-| Cross-frame exposure misconfiguration (`exposedTo`) | Leaks tools to untrusted origins or hides them from needed ones. |
-| Polyfill result presented as native interop | False confidence; a polyfill is not a cross-browser guarantee. |
-| No regression gate | A PR removes a tool or breaks a schema and nobody notices until prod. |
+| Silent failure                                       | Why it matters                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Empty / vague description                            | Agent cannot decide when to call the tool.                                     |
+| Over-long description                                | Chrome guidance: 500 chars tool, 150 chars/property. Wasted context.           |
+| Schema an agent can never satisfy                    | `required: ['bar']` but `bar` not in `properties` — no valid input exists.     |
+| Missing `readOnlyHint` (the spec default is `false`) | Agent must assume mutation. Safe tools blocked by default.                     |
+| `readOnlyHint: true` on a name like `delete_account` | Annotations are _claims_, not guarantees. We do not resolve the contradiction. |
+| `consequentialHint: true` (payments, bookings)       | Must never run automatically; human decides.                                   |
+| `untrustedContentHint: true`                         | Output may contain injection payloads; straight into agent context.            |
+| Late / unstable registration (SPA route change)      | Tool surface changes under the agent's feet.                                   |
+| Cross-frame exposure misconfiguration (`exposedTo`)  | Leaks tools to untrusted origins or hides them from needed ones.               |
+| Polyfill result presented as native interop          | False confidence; a polyfill is not a cross-browser guarantee.                 |
+| No regression gate                                   | A PR removes a tool or breaks a schema and nobody notices until prod.          |
 
-The WebMCP spec and Chrome's own guidance spell out exactly what *should* be true.
-The checker makes those rules *enforced*.
+The WebMCP spec and Chrome's own guidance spell out exactly what _should_ be true. The checker makes those rules
+_enforced_.
 
 ---
 
 ## Who it is for
 
-1. **Frontend / full-stack devs** whose pages register WebMCP tools. They add
-   `scan` to CI and get a contract diff on every PR.
-2. **Agent builders** consuming a page's tools. They debug integration
-   problems locally instead of guessing why the agent "didn't call my tool".
-3. **QA / platform teams** who want a machine-readable gate (`compare`) that
-   fails the build when the surface drifts.
+1. **Frontend / full-stack devs** whose pages register WebMCP tools. They add `scan` to CI and get a contract diff on
+   every PR.
+2. **Agent builders** consuming a page's tools. They debug integration problems locally instead of guessing why the
+   agent "didn't call my tool".
+3. **QA / platform teams** who want a machine-readable gate (`compare`) that fails the build when the surface drifts.
 
 ---
 
@@ -47,9 +46,9 @@ The checker makes those rules *enforced*.
 - ❌ A browser agent. We never drive a page on behalf of a user.
 - ❌ A backend MCP inspector. `document.modelContext` is in the page, not on a server.
 - ❌ Cloud service. No account, no telemetry, no report upload, no hosted dashboard.
-- ❌ A polyfill or shim. We test *what the page exposes*; we do not implement the API.
-- ❌ Write-tool execution by default. Our safety model blocks mutating and
-   consequential tools unless explicitly opted in.
+- ❌ A polyfill or shim. We test _what the page exposes_; we do not implement the API.
+- ❌ Write-tool execution by default. Our safety model blocks mutating and consequential tools unless explicitly opted
+  in.
 
 ---
 
@@ -70,33 +69,30 @@ webmcp-check compare --baseline   # diff run vs approved baseline → exit code 
 
 A `scan` reports **exactly one** mode:
 
-| Mode | Meaning | Interop claim |
-|------|---------|---------------|
-| `native` | Browser ships `document.modelContext` (flag / origin trial). | ✅ Yes — this build of Chrome speaks the protocol. |
-| `polyfill` | Page / library implements the surface in JS. | ❌ No — this is a page-specific shim. |
-| `source-only` | No API present; only declarative `<form toolname=…>` markup readable from HTML. | ⚠️ Declarative only; no live execution possible. |
-| `unsupported` | Neither API nor declarative markup found. | ❌ No WebMCP surface. |
+| Mode          | Meaning                                                                         | Interop claim                                      |
+| ------------- | ------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `native`      | Browser ships `document.modelContext` (flag / origin trial).                    | ✅ Yes — this build of Chrome speaks the protocol. |
+| `polyfill`    | Page / library implements the surface in JS.                                    | ❌ No — this is a page-specific shim.              |
+| `source-only` | No API present; only declarative `<form toolname=…>` markup readable from HTML. | ⚠️ Declarative only; no live execution possible.   |
+| `unsupported` | Neither API nor declarative markup found.                                       | ❌ No WebMCP surface.                              |
 
-The mode is computed from feature detection + polyfill markers + declarative
-source scan. It is **never** inferred from the URL or the page's claims.
+The mode is computed from feature detection + polyfill markers + declarative source scan. It is **never** inferred from
+the URL or the page's claims.
 
 ---
 
 ## Safety / execution policy (the only way the product can be trusted)
 
-1. **Annotations are claims, not guarantees.** The spec says so; Chrome's
-   guidance tells agent builders to assume mutation unless `readOnlyHint` is
-   explicitly true.
-2. **`consequentialHint: true` → never executed.** No config override. The
-   point of the hint is that a human decides.
-3. **`readOnlyHint` absent/false → blocked unless explicitly allowed.** The
-   config `allowedTools: ['search_products']` is the escape hatch.
-4. **Write-like name + `readOnlyHint: true` → blocked for human review.** We
-   do not guess. Whole-token matching, no substring false positives
-   (`output`/`huge_output` never flagged as a mutation).
-4. **Private / loopback origins → exact allowlist entry required.**
-5. **Reports redacted before disk.** Secret patterns (API keys, JWT, cookies)
-   + user-configured keys never leave the machine.
+1. **Annotations are claims, not guarantees.** The spec says so; Chrome's guidance tells agent builders to assume
+   mutation unless `readOnlyHint` is explicitly true.
+2. **`consequentialHint: true` → never executed.** No config override. The point of the hint is that a human decides.
+3. **`readOnlyHint` absent/false → blocked unless explicitly allowed.** The config `allowedTools: ['search_products']`
+   is the escape hatch.
+4. **Write-like name + `readOnlyHint: true` → blocked for human review.** We do not guess. Whole-token matching, no
+   substring false positives (`output`/`huge_output` never flagged as a mutation).
+5. **Private / loopback origins → exact allowlist entry required.**
+6. **Reports redacted before disk.** Secret patterns (API keys, JWT, cookies) and user-configured keys never leave the
+   machine.
 
 ---
 
@@ -104,13 +100,13 @@ source scan. It is **never** inferred from the URL or the page's claims.
 
 Every `scan` / `test` lands in `.webmcp-check/runs/<timestamp>-<run-id>/`:
 
-| File | Purpose |
-|------|---------|
-| `report.json` | Machine-readable: mode, tool surface, findings, journey results. |
-| `report.html` | Human-readable, standalone, no JS dependencies. |
-| `junit.xml` | CI-friendly; failures map to test cases. |
-| `tool-snapshot.json` | Raw tool surface for offline diff / debugging. |
-| `findings.json` | Just the findings array (for PR annotations). |
+| File                 | Purpose                                                          |
+| -------------------- | ---------------------------------------------------------------- |
+| `report.json`        | Machine-readable: mode, tool surface, findings, journey results. |
+| `report.html`        | Human-readable, standalone, no JS dependencies.                  |
+| `junit.xml`          | CI-friendly; failures map to test cases.                         |
+| `tool-snapshot.json` | Raw tool surface for offline diff / debugging.                   |
+| `findings.json`      | Just the findings array (for PR annotations).                    |
 
 ---
 
@@ -146,9 +142,8 @@ journeys:
 
 ## CI integration
 
-The `compare` command is the CI gate: it exits non-zero when the current run
-differs from an approved baseline. Wire it into any CI system (no webmcp-specific
-integration required):
+The `compare` command is the CI gate: it exits non-zero when the current run differs from an approved baseline. Wire it
+into any CI system (no webmcp-specific integration required):
 
 ```sh
 # 1. Install
@@ -162,8 +157,8 @@ npx webmcp-check scan https://staging.example.com
 npx webmcp-check compare --baseline .webmcp-check/baseline/report.json
 ```
 
-Store the baseline `report.json` in the repo (or as a CI artifact) and update it
-deliberately when the tool surface legitimately changes.
+Store the baseline `report.json` in the repo (or as a CI artifact) and update it deliberately when the tool surface
+legitimately changes.
 
 ---
 
@@ -177,19 +172,16 @@ deliberately when the tool surface legitimately changes.
 @webmcp-check/cli        # commander CLI, config, doctor, scan, validate, test, compare
 ```
 
-No package reaches outside this monorepo except `@webmcp-check/cli` which
-depends on Playwright and the other four.
+No package reaches outside this monorepo except `@webmcp-check/cli` which depends on Playwright and the other four.
 
 ---
 
 ## Version compatibility (the matrix we maintain)
 
-The checker knows **exactly** which Chrome milestone changed what
-(`@webmcp-check/spec` → `CHROME_VERSION_MATRIX`). If the page runs on Chrome
-154, the report notes that `consequentialHint` did not exist yet. If it runs on
-160+, the adapter never calls `JSON.stringify(tool)` — it reads fields
-individually. This is not a heuristic; it is a documented matrix, synced to
-`docs/webmcp-reference.md` and guarded by `pnpm verify:protocol`.
+The checker knows **exactly** which Chrome milestone changed what (`@webmcp-check/spec` → `CHROME_VERSION_MATRIX`). If
+the page runs on Chrome 154, the report notes that `consequentialHint` did not exist yet. If it runs on 160+, the
+adapter never calls `JSON.stringify(tool)` — it reads fields individually. This is not a heuristic; it is a documented
+matrix, synced to `docs/webmcp-reference.md` and guarded by `pnpm verify:protocol`.
 
 ---
 
@@ -204,24 +196,22 @@ individually. This is not a heuristic; it is a documented matrix, synced to
 
 ## Road to 1.0 (this repo)
 
-| Milestone | What ships |
-|-----------|------------|
-| 0.1 (now) | `@webmcp-check/spec` — 69 tests, zero deps, all rules covered. |
-| 0.2 | `@webmcp-check/adapter` — Playwright probe, mode detection, source-only scan. |
-| 0.3 | `@webmcp-check/policy` + `@webmcp-check/report` — gate, redaction, HTML/JUnit. |
-| 0.4 | `@webmcp-check/cli` — full command surface, `compare` gate, config. |
-| 0.5 | Example fixtures, CI template, docs. |
-| 1.0 | `npm publish webmcp-check`, baseline artifacts, `CHANGELOG.md`. |
+| Milestone | What ships                                                                     |
+| --------- | ------------------------------------------------------------------------------ |
+| 0.1 (now) | `@webmcp-check/spec` — 69 tests, zero deps, all rules covered.                 |
+| 0.2       | `@webmcp-check/adapter` — Playwright probe, mode detection, source-only scan.  |
+| 0.3       | `@webmcp-check/policy` + `@webmcp-check/report` — gate, redaction, HTML/JUnit. |
+| 0.4       | `@webmcp-check/cli` — full command surface, `compare` gate, config.            |
+| 0.5       | Example fixtures, CI template, docs.                                           |
+| 1.0       | `npm publish webmcp-check`, baseline artifacts, `CHANGELOG.md`.                |
 
 ---
 
 ## How to contribute
 
-1. Read `docs/decisions/` — every non-trivial decision has an ADR written
-   **before** the code it constrains.
-2. Tests first. The spec package is pure logic; add a failing test, then the
-   fix. The adapter has Playwright integration tests against a local fixture
-   site (in `examples/fixture-site/`).
+1. Read `docs/decisions/` — every non-trivial decision has an ADR written **before** the code it constrains.
+2. Tests first. The spec package is pure logic; add a failing test, then the fix. The adapter has Playwright integration
+   tests against a local fixture site (in `examples/fixture-site/`).
 3. Never add telemetry, never add a network call that isn't the `scan` URL.
 4. Keep the CLI command surface stable — it is public API.
 

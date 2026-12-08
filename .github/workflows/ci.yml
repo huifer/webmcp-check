@@ -1,0 +1,186 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check (typecheck + test + build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify protocol sync
+        run: pnpm verify:protocol
+
+      - name: Generate SBOM
+        run: pnpm sbom --prod > sbom.spdx.json
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.spdx.json
+          retention-days: 30
+
+  lint:
+    name: Lint (markdown + yaml + eslint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Markdown lint
+        run: pnpm exec markdownlint-cli2 "README.md" "CHANGELOG.md" "CONTRIBUTING.md" "SECURITY.md" "CODE_OF_CONDUCT.md" "PRODUCT.md" "docs/**/*.md" ".github/**/*.md"
+
+      - name: YAML lint
+        run: pnpm exec yamllint .github/workflows/ci.yml .github/dependabot.yml .github/FUNDING.yml pnpm-workspace.yaml
+
+      - name: ESLint
+        run: pnpm exec eslint --cache packages/**/src
+
+  fixture-test:
+    name: Fixture Integration Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Start fixture server
+        run: |
+          node examples/serve-fixture.mjs 8789 &
+          sleep 3
+          curl -s http://localhost:8789 > /dev/null
+
+      - name: Scan native fixture (expects unsupported on Chrome 159)
+        run: |
+          pnpm exec webmcp-check scan http://localhost:8789
+          # On Chrome 159, native fixture reports 'unsupported' (no native WebMCP)
+          # This is expected — the test verifies the tool runs without crashing
+
+      - name: Scan polyfill fixture
+        run: pnpm exec webmcp-check scan http://localhost:8789/polyfill.html
+
+      - name: Scan declarative fixture
+        run: pnpm exec webmcp-check scan http://localhost:8789/declarative.html
+
+      - name: Scan unsupported fixture
+        run: pnpm exec webmcp-check scan http://localhost:8789/unsupported.html
+
+      - name: Scan permissions-policy fixture
+        run: pnpm exec webmcp-check scan http://localhost:8789/permissions-policy.html
+
+  release:
+    name: Release (on tag)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, lint, fixture-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Publish to npm
+        run: pnpm publish -r --access public --provenance --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          draft: false
+          prerelease: false

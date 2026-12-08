@@ -43,6 +43,8 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       // Let the fixture pages work in non-secure contexts for testing
       'Access-Control-Allow-Origin': '*',
+      // Allow WebMCP tools feature
+      'Permissions-Policy': 'tools=(self)',
     })
     res.end(content)
   } catch {

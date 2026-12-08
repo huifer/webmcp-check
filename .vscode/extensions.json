@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "yoavbls.pretty-ts-errors",
+    "streetsidesoftware.code-spell-checker",
+    "redhat.vscode-yaml",
+    "davidanson.vscode-markdownlint",
+    "ms-playwright.playwright",
+    "vitest.explorer",
+    "eamodio.gitlens"
+  ]
+}

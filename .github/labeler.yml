@@ -1,0 +1,69 @@
+# .github/labeler.yml - Auto-label PRs based on changed files
+# https://github.com/actions/labeler
+
+# Documentation
+docs:
+  - '*.md'
+  - 'docs/**'
+  - '.github/ISSUE_TEMPLATE/**'
+  - '.github/PULL_REQUEST_TEMPLATE/**'
+
+# CI/CD
+ci:
+  - '.github/workflows/**'
+  - '.github/dependabot.yml'
+  - '.github/labeler.yml'
+  - '.github/CODEOWNERS'
+  - '.github/FUNDING.yml'
+
+# Core packages
+spec:
+  - 'packages/spec/**'
+adapter:
+  - 'packages/adapter/**'
+policy:
+  - 'packages/policy/**'
+report:
+  - 'packages/report/**'
+cli:
+  - 'packages/cli/**'
+
+# Fixtures & Examples
+fixtures:
+  - 'examples/**'
+
+# Configuration
+config:
+  - 'package.json'
+  - 'pnpm-workspace.yaml'
+  - 'pnpm-lock.yaml'
+  - 'tsconfig.json'
+  - 'commitlint.config.js'
+  - 'eslint.config.js'
+  - 'prettier.config.js'
+  - '.editorconfig'
+  - '.gitignore'
+  - '.markdownlint.jsonc'
+  - '.markdownlintignore'
+  - 'justfile'
+
+# Security
+security:
+  - 'SECURITY.md'
+  - '.github/CODEOWNERS'
+  - '.github/dependabot.yml'
+
+# Scripts
+scripts:
+  - 'scripts/**'
+
+# Tests
+tests:
+  - '**/*.test.ts'
+  - '**/*.spec.ts'
+  - '**/test/**'
+
+# Release
+release:
+  - 'CHANGELOG.md'
+  - '.changeset/**'

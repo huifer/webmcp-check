@@ -104,6 +104,8 @@ export interface Capabilities {
   /** `window.isSecureContext` — WebMCP requires a secure context. */
   secureContext: boolean
   chromiumVersion?: string
+  /** Full User-Agent string from the page. */
+  userAgent?: string
   /** True when the registry looks like a polyfill rather than the platform. */
   looksLikePolyfill: boolean
 }

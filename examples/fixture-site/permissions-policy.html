@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webmcp-check Permissions-Policy Blocked Fixture</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .banner { background: #f8d7da; border: 1px solid #f5c6cb; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+  </style>
+  <!-- This page has a Permissions-Policy that disables the 'tools' feature -->
+  <meta http-equiv="Permissions-Policy" content="tools=()">
+</head>
+<body>
+  <div class="banner">
+    <strong>Permissions-Policy blocked fixture:</strong> This page has <code>Permissions-Policy: tools=()</code>
+    which disables WebMCP before any script runs.
+  </div>
+  <h1>Permissions-Policy Blocked Fixture</h1>
+  <p>The checker should detect the policy and report a finding.</p>
+
+  <script>
+    // This would normally register tools, but the policy blocks modelContext
+    if ('modelContext' in document) {
+      console.log('modelContext exists despite policy (unexpected)');
+      document.modelContext.registerTool({
+        name: 'should_not_work',
+        description: 'This should not be registerable',
+        async execute() { return 'fail'; },
+      }).catch(e => console.log('Registration blocked as expected:', e.name, e.message));
+    } else {
+      console.log('modelContext not available due to Permissions-Policy');
+    }
+  </script>
+</body>
+</html>

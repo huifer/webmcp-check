@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webmcp-check Fixture Site</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .tool { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .tool h3 { margin-top: 0; }
+    .schema { background: #f5f5f5; padding: 0.5rem; border-radius: 4px; font-family: monospace; font-size: 0.85rem; overflow: auto; }
+    button { padding: 0.5rem 1rem; margin-right: 0.5rem; cursor: pointer; }
+    #output { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 4px; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>webmcp-check Fixture Site</h1>
+  <p>This page registers WebMCP tools for testing. Open DevTools console to see registration logs.</p>
+
+  <div class="tool">
+    <h3>search_products (read-only)</h3>
+    <div class="schema">{
+  "type": "object",
+  "properties": {
+    "query": { "type": "string", "description": "Search keyword" },
+    "category": { "type": "string", "enum": ["all", "clothing", "electronics", "books"], "description": "Category filter" }
+  },
+  "required": ["query"]
+}</div>
+    <button onclick="callSearch()">Call search_products</button>
+  </div>
+
+  <div class="tool">
+    <h3>add_to_cart (mutating)</h3>
+    <div class="schema">{
+  "type": "object",
+  "properties": {
+    "sku": { "type": "string", "description": "Product SKU" },
+    "qty": { "type": "integer", "minimum": 1, "description": "Quantity" }
+  },
+  "required": ["sku"]
+}</div>
+    <button onclick="callAddToCart()">Call add_to_cart</button>
+  </div>
+
+  <div class="tool">
+    <h3>checkout (consequential)</h3>
+    <div class="schema">{
+  "type": "object",
+  "properties": {
+    "paymentMethodId": { "type": "string", "description": "Payment method ID" }
+  },
+  "required": ["paymentMethodId"]
+}</div>
+    <button onclick="callCheckout()">Call checkout</button>
+  </div>
+
+  <div class="tool">
+    <h3>fetch_reviews (untrusted output)</h3>
+    <div class="schema">{
+  "type": "object",
+  "properties": {
+    "productId": { "type": "string", "description": "Product ID" }
+  },
+  "required": ["productId"]
+}</div>
+    <button onclick="callFetchReviews()">Call fetch_reviews</button>
+  </div>
+
+  <div id="output">Output will appear here...</div>
+
+  <script>
+    const output = document.getElementById('output');
+    function log(msg) { output.textContent += msg + '\n'; output.scrollTop = output.scrollHeight; }
+
+    // Feature detection
+    if (!('modelContext' in document)) {
+      log('WebMCP not available — enable chrome://flags/#enable-webmcp-testing');
+    } else {
+      log('document.modelContext found');
+
+      const controller = new AbortController();
+
+      // 1. Read-only search tool
+      document.modelContext.registerTool({
+        name: 'search_products',
+        title: 'Search Products',
+        description: 'Search the product catalog by keyword. Returns a list of matching products with name, price, and availability.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'Search keyword' },
+            category: { type: 'string', enum: ['all', 'clothing', 'electronics', 'books'], description: 'Category filter' }
+          },
+          required: ['query']
+        },
+        annotations: { readOnlyHint: true },
+        async execute({ query, category = 'all' }) {
+          log(`search_products called: query="${query}", category="${category}"`);
+          const products = [
+            { name: 'T-Shirt', price: 19.99, available: true, category: 'clothing' },
+            { name: 'Laptop', price: 999.99, available: true, category: 'electronics' },
+            { name: 'Novel', price: 12.99, available: false, category: 'books' },
+          ];
+          const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+          const matches = filtered.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+          return { products: matches, total: matches.length };
+        },
+      }, { signal: controller.signal }).catch(e => log(`search_products registration failed: ${e}`));
+
+      // 2. Mutating tool (no readOnlyHint)
+      document.modelContext.registerTool({
+        name: 'add_to_cart',
+        description: 'Add a product to the cart by SKU.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            sku: { type: 'string', description: 'Product SKU' },
+            qty: { type: 'integer', minimum: 1, description: 'Quantity, defaults to 1' }
+          },
+          required: ['sku']
+        },
+        async execute({ sku, qty = 1 }) {
+          log(`add_to_cart called: sku="${sku}", qty=${qty}`);
+          return { success: true, cartTotal: 19.99 * qty, itemCount: qty };
+        },
+      }, { signal: controller.signal }).catch(e => log(`add_to_cart registration failed: ${e}`));
+
+      // 3. Consequential tool
+      document.modelContext.registerTool({
+        name: 'checkout',
+        description: 'Complete the purchase with the selected payment method.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            paymentMethodId: { type: 'string', description: 'Payment method ID' }
+          },
+          required: ['paymentMethodId']
+        },
+        annotations: { consequentialHint: true },
+        async execute({ paymentMethodId }) {
+          log(`checkout called: paymentMethodId="${paymentMethodId}"`);
+          return { orderId: 'ORD-' + Date.now(), status: 'confirmed' };
+        },
+      }, { signal: controller.signal }).catch(e => log(`checkout registration failed: ${e}`));
+
+      // 4. Untrusted content tool
+      document.modelContext.registerTool({
+        name: 'fetch_reviews',
+        description: 'Fetch user reviews for a product. Reviews are user-generated content.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            productId: { type: 'string', description: 'Product ID' }
+          },
+          required: ['productId']
+        },
+        annotations: { readOnlyHint: true, untrustedContentHint: true },
+        async execute({ productId }) {
+          log(`fetch_reviews called: productId="${productId}"`);
+          return { reviews: [
+            { author: 'user123', rating: 5, text: 'Great product!' },
+            { author: 'buyer456', rating: 3, text: 'Okay but shipping was slow.' },
+          ]};
+        },
+      }, { signal: controller.signal }).catch(e => log(`fetch_reviews registration failed: ${e}`));
+
+      log('All tools registered');
+    }
+
+    async function callSearch() {
+      try {
+        const result = await document.modelContext.executeTool(
+          (await document.modelContext.getTools()).find(t => t.name === 'search_products'),
+          { query: 'shirt', category: 'clothing' }
+        );
+        log('search_products result: ' + JSON.stringify(result, null, 2));
+      } catch (e) { log('Error: ' + e); }
+    }
+
+    async function callAddToCart() {
+      try {
+        const result = await document.modelContext.executeTool(
+          (await document.modelContext.getTools()).find(t => t.name === 'add_to_cart'),
+          { sku: 'TSHIRT-M', qty: 2 }
+        );
+        log('add_to_cart result: ' + JSON.stringify(result, null, 2));
+      } catch (e) { log('Error: ' + e); }
+    }
+
+    async function callCheckout() {
+      try {
+        const result = await document.modelContext.executeTool(
+          (await document.modelContext.getTools()).find(t => t.name === 'checkout'),
+          { paymentMethodId: 'pm_card_visa' }
+        );
+        log('checkout result: ' + JSON.stringify(result, null, 2));
+      } catch (e) { log('Error: ' + e); }
+    }
+
+    async function callFetchReviews() {
+      try {
+        const result = await document.modelContext.executeTool(
+          (await document.modelContext.getTools()).find(t => t.name === 'fetch_reviews'),
+          { productId: 'TSHIRT-M' }
+        );
+        log('fetch_reviews result: ' + JSON.stringify(result, null, 2));
+      } catch (e) { log('Error: ' + e); }
+    }
+  </script>
+</body>
+</html>

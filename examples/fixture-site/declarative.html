@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webmcp-check Declarative Fixture</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .banner { background: #d1ecf1; border: 1px solid #bee5eb; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    form { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    label { display: block; margin: 0.5rem 0; }
+    input, select { width: 100%; max-width: 300px; padding: 0.5rem; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <strong>Declarative-only fixture:</strong> This page has NO <code>document.modelContext</code> API.
+    It only exposes tools via declarative <code>&lt;form toolname="..."&gt;</code> markup.
+  </div>
+  <h1>Declarative-Only Fixture</h1>
+  <p>No JavaScript registers tools. The checker should detect <code>source-only</code> mode.</p>
+
+  <form toolname="search_products" tooldescription="Search the catalog by keyword.">
+    <h3>Search Products (declarative)</h3>
+    <label>
+      Keyword:
+      <input type="text" name="query" toolparamdescription="Search term" required>
+    </label>
+    <label>
+      Category:
+      <select name="category" toolparamdescription="Category filter">
+        <option value="all">All</option>
+        <option value="clothing">Clothing</option>
+        <option value="electronics">Electronics</option>
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" name="inStock" toolparamdescription="Only show in-stock items">
+      In stock only
+    </label>
+  </form>
+
+  <form toolname="contact_us" tooldescription="Send a message to the support team." toolautosubmit>
+    <h3>Contact Us (declarative, auto-submit)</h3>
+    <label>
+      Email:
+      <input type="email" name="email" toolparamdescription="Your email address" required>
+    </label>
+    <label>
+      Message:
+      <textarea name="message" toolparamdescription="Your message" required></textarea>
+    </label>
+  </form>
+
+  <p style="color:#666;">No <code>document.modelContext</code> script on this page.</p>
+</body>
+</html>

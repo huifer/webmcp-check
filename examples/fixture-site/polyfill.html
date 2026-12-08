@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webmcp-check Polyfill Fixture</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .banner { background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <strong>Polyfill fixture:</strong> This page provides a JavaScript polyfill for
+    <code>document.modelContext</code>. It does not use the native browser API.
+  </div>
+  <h1>Polyfill Fixture</h1>
+  <p>Open DevTools console to see the polyfill registration.</p>
+  <div id="output" style="background:#1e1e1e;color:#d4d4d4;padding:1rem;border-radius:4px;font-family:monospace;white-space:pre-wrap;max-height:300px;overflow:auto;">Output...</div>
+
+  <script>
+    // Simple polyfill that mimics the WebMCP surface
+    const polyfillRegistry = new Map();
+    const polyfillContext = {
+      __isWebMCPPolyfill: true,
+      registerTool: async (tool, options) => {
+        if (polyfillRegistry.has(tool.name)) {
+          throw new DOMException('Tool already registered', 'InvalidStateError');
+        }
+        const controller = options?.signal || new AbortController();
+        const registration = { tool, controller };
+        polyfillRegistry.set(tool.name, registration);
+        controller.signal.addEventListener('abort', () => polyfillRegistry.delete(tool.name));
+        console.log('[polyfill] Registered:', tool.name);
+      },
+      getTools: async () => {
+        return Array.from(polyfillRegistry.values()).map(r => r.tool);
+      },
+      executeTool: async (tool, input) => {
+        const registration = polyfillRegistry.get(tool.name);
+        if (!registration) throw new DOMException('Tool not found', 'NotFoundError');
+        return registration.tool.execute(input, { signal: registration.controller.signal });
+      },
+      waitForToolsUntil: async (promise) => {
+        await promise;
+      },
+      ontoolchange: null,
+    };
+
+    Object.defineProperty(document, 'modelContext', {
+      value: polyfillContext,
+      writable: false,
+      configurable: true,
+    });
+
+    // Register a tool via the polyfill
+    polyfillContext.registerTool({
+      name: 'polyfill_search',
+      description: 'A search tool provided by the polyfill.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Search query' }
+        },
+        required: ['query']
+      },
+      annotations: { readOnlyHint: true },
+      async execute({ query }) {
+        return { results: [`polyfill result for: ${query}`] };
+      },
+    });
+
+    const output = document.getElementById('output');
+    output.textContent = 'Polyfill ready. Tools registered:\n' +
+      Array.from(polyfillRegistry.keys()).join(', ');
+  </script>
+</body>
+</html>

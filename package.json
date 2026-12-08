@@ -1,6 +1,6 @@
 {
   "name": "webmcp-check",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Local-first toolkit for testing the WebMCP browser API (document.modelContext): discover page tools, validate contracts, run read-only journeys, gate regressions in your own CI.",
   "license": "MIT",
@@ -36,6 +36,7 @@
     "verify:protocol": "node scripts/verify-protocol-sources.mjs"
   },
   "devDependencies": {
+    "tsup": "~8.5.1",
     "typescript": "5.9.3"
   }
 }

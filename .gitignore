@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.webmcp-so/
+.webmcp-check/
+coverage/
+*.log
+.DS_Store

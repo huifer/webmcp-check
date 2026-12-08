@@ -1,0 +1,33 @@
+{
+  "name": "@webmcp-check/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI for webmcp-check: doctor, init, scan, validate, test, compare",
+  "license": "MIT",
+  "bin": {
+    "webmcp-check": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@webmcp-check/adapter": "workspace:*",
+    "@webmcp-check/policy": "workspace:*",
+    "@webmcp-check/report": "workspace:*",
+    "@webmcp-check/spec": "workspace:*",
+    "commander": "12.1.0",
+    "yaml": "2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "playwright": "1.65.2",
+    "tsup": "8.5.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
